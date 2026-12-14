@@ -212,6 +212,59 @@ BOOST_AUTO_TEST_CASE(creation_nonce_sequence)
 	BOOST_CHECK_EQUAL(m_qrvmcHost->accounts.at(message.sender).nonce, std::numeric_limits<uint64_t>::max());
 }
 
+BOOST_AUTO_TEST_CASE(reverted_creation_pays_no_code_deposit)
+{
+	// go-qrl charges 200 gas per byte for the code that a creation stores (core/vm/qrvm.go:
+	// create). A creation that reverts stores none: the bytes it returns are revert data, and
+	// it keeps the gas it has not used, however little that is.
+	int64_t const pushGas = 3;
+	int64_t const memoryWordGas = 3;
+	int64_t const codeDepositGas = 200;
+	// PUSH1 0x40 PUSH1 0x00, then RETURN or REVERT: either hands back one word of zeros.
+	bytes const returningInitcode{0x60, 0x40, 0x60, 0x00, 0xf3};
+	bytes const revertingInitcode{0x60, 0x40, 0x60, 0x00, 0xfd};
+	int64_t const executionGas = 2 * pushGas + memoryWordGas;
+	size_t const outputSize = 64;
+
+	qrvmc_message message{};
+	message.kind = QRVMC_CREATE;
+	// Not the outermost call, which the host also charges the intrinsic gas of a transaction.
+	message.depth = 1;
+	for (size_t i = 0; i < sizeof(message.sender.bytes); ++i)
+		message.sender.bytes[i] = static_cast<uint8_t>(i + 1);
+
+	message.gas = 1000000;
+	message.input_data = revertingInitcode.data();
+	message.input_size = revertingInitcode.size();
+	qrvmc::Result const reverted = m_qrvmcHost->call(message);
+	BOOST_CHECK_EQUAL(reverted.status_code, QRVMC_REVERT);
+	BOOST_CHECK_EQUAL(reverted.output_size, outputSize);
+	BOOST_CHECK_EQUAL(message.gas - reverted.gas_left, executionGas);
+
+	message.input_data = returningInitcode.data();
+	message.input_size = returningInitcode.size();
+	qrvmc::Result const created = m_qrvmcHost->call(message);
+	BOOST_CHECK_EQUAL(created.status_code, QRVMC_SUCCESS);
+	BOOST_CHECK_EQUAL(
+		message.gas - created.gas_left,
+		executionGas + static_cast<int64_t>(outputSize) * codeDepositGas
+	);
+
+	// With gas to run the code but not to store it, the one that reverts still reverts.
+	message.gas = executionGas + 1;
+	message.input_data = revertingInitcode.data();
+	message.input_size = revertingInitcode.size();
+	qrvmc::Result const revertedWithLittleGas = m_qrvmcHost->call(message);
+	BOOST_CHECK_EQUAL(revertedWithLittleGas.status_code, QRVMC_REVERT);
+	BOOST_CHECK_EQUAL(revertedWithLittleGas.gas_left, 1);
+
+	message.input_data = returningInitcode.data();
+	message.input_size = returningInitcode.size();
+	qrvmc::Result const createdWithLittleGas = m_qrvmcHost->call(message);
+	BOOST_CHECK_EQUAL(createdWithLittleGas.status_code, QRVMC_OUT_OF_GAS);
+	BOOST_CHECK_EQUAL(createdWithLittleGas.gas_left, 0);
+}
+
 namespace
 {
 

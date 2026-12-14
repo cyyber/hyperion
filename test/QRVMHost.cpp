@@ -315,7 +315,12 @@ qrvmc::Result QRVMHost::call(qrvmc_message const& _message) noexcept
 	}
 	qrvmc::Result result = m_vm.execute(*this, m_qrvmRevision, message, code.data(), code.size());
 
-	if (message.kind == QRVMC_CREATE || message.kind == QRVMC_CREATE2)
+	// The deposit is the price of storing the code, so only a creation that succeeds
+	// pays it, as in go-qrl. One that reverts stores nothing: its output is revert data.
+	if (
+		(message.kind == QRVMC_CREATE || message.kind == QRVMC_CREATE2) &&
+		result.status_code == QRVMC_SUCCESS
+	)
 	{
 		result.gas_left -= static_cast<int64_t>(qrvmasm::GasCosts::createDataGas * result.output_size);
 		if (result.gas_left < 0)
