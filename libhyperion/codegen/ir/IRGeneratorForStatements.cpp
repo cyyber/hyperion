@@ -996,7 +996,7 @@ bool IRGeneratorForStatements::visit(FunctionCall const& _functionCall)
 		hypAssert(convertedArguments.size() == 5);
 
 		// Calls the depositroot precompiled contract (address 1) with the five fields packed
-		// without padding and loads the 32-byte root left-aligned into a word.
+		// without padding and loads the 64-byte root, which fills a word.
 		Whiskers templ(R"(
 			let <pos> := <allocateUnbounded>()
 			let <end> := <encodeArgs>(<pos>, <arguments>)
@@ -1014,7 +1014,7 @@ bool IRGeneratorForStatements::visit(FunctionCall const& _functionCall)
 			return _argument.commaSeparatedList();
 		})));
 		templ("address", "1");
-		templ("outputSize", "32");
+		templ("outputSize", "64");
 		templ("success", m_context.newYulVariable());
 		templ("retVars", IRVariable(_functionCall).commaSeparatedList());
 		templ("forwardingRevert", m_utils.forwardingRevertFunction());

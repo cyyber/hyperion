@@ -2,7 +2,7 @@ contract C {
     function f() view public {
         bytes32 x = keccak256("abc");
         bytes32 y = sha256("abc");
-        bytes32 z = depositroot("abc", "abc", "abc", "abc", "abc");
+        bytes64 z = depositroot("abc", "abc", "abc", "abc", "abc");
         bool w = xmssverify("abc", "abc", "abc");
         require(true);
         assert(true);
@@ -11,7 +11,7 @@ contract C {
     function g() public {
         bytes32 x = keccak256("abc");
         bytes32 y = sha256("abc");
-        bytes32 z = depositroot("abc", "abc", "abc", "abc", "abc");
+        bytes64 z = depositroot("abc", "abc", "abc", "abc", "abc");
         bool w = xmssverify("abc", "abc", "abc");
         require(true);
         assert(true);

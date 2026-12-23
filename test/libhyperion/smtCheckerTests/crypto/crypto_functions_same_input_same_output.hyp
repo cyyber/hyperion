@@ -13,8 +13,8 @@ contract C {
 	}
 	function d(bytes memory p0, bytes memory w0, bytes memory a0, bytes memory c0, bytes memory s0) public pure {
 		(bytes memory p1, bytes memory w1, bytes memory a1, bytes memory c1, bytes memory s1) = (p0, w0, a0, c0, s0);
-		bytes32 r0 = depositroot(p0, w0, a0, c0, s0);
-		bytes32 r1 = depositroot(p1, w1, a1, c1, s1);
+		bytes64 r0 = depositroot(p0, w0, a0, c0, s0);
+		bytes64 r1 = depositroot(p1, w1, a1, c1, s1);
 		assert(r0 == r1);
 	}
 }

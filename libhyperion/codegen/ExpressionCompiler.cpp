@@ -1102,7 +1102,7 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 		case FunctionType::Kind::DepositRoot:
 		{
 			// Calls the depositroot precompiled contract (address 1) with the five fields packed
-			// without padding and loads the 32-byte root left-aligned into a word. Each argument is
+			// without padding and loads the 64-byte root, which fills a word. Each argument is
 			// copied to memory right after it is evaluated, before the next one runs.
 			hypAssert(!_functionCall.annotation().tryCall, "");
 			hypAssert(arguments.size() == 5, "");
@@ -1118,15 +1118,15 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 			utils().fetchFreeMemoryPointer();
 			// Stack: end pos
 			m_context << u256(0) << u256(0) << Instruction::MSTORE;
-			// staticcall(gas(), 1, pos, sub(end, pos), 0, 32)
-			m_context << u256(32) << u256(0);
+			// staticcall(gas(), 1, pos, sub(end, pos), 0, 64)
+			m_context << u256(64) << u256(0);
 			m_context << Instruction::DUP3 << Instruction::DUP5 << Instruction::SUB << Instruction::DUP4;
 			m_context << u256(1) << Instruction::GAS << Instruction::STATICCALL;
 			// Stack: end pos success
 			m_context << Instruction::ISZERO;
 			m_context.appendConditionalRevert(true);
 			m_context << Instruction::POP << Instruction::POP;
-			m_context << Instruction::RETURNDATASIZE << u256(32) << Instruction::EQ << Instruction::ISZERO;
+			m_context << Instruction::RETURNDATASIZE << u256(64) << Instruction::EQ << Instruction::ISZERO;
 			m_context.appendConditionalRevert();
 			m_context << u256(0) << Instruction::MLOAD;
 			// Stack: root

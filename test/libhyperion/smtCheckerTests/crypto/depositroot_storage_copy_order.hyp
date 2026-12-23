@@ -6,11 +6,11 @@ contract C {
         return recipient;
     }
 
-    function f(bytes memory pk, bytes memory recipient, bytes memory amount, bytes memory commitment, bytes memory signature) public returns (bytes32, bytes32, bytes32) {
+    function f(bytes memory pk, bytes memory recipient, bytes memory amount, bytes memory commitment, bytes memory signature) public returns (bytes64, bytes64, bytes64) {
         publicKey = pk;
-        bytes32 beforeChange = depositroot(publicKey, recipient, amount, commitment, signature);
+        bytes64 beforeChange = depositroot(publicKey, recipient, amount, commitment, signature);
         // Copy the storage public key before the withdrawal recipient argument overwrites it.
-        bytes32 duringChange = depositroot(publicKey, change(recipient), amount, commitment, signature);
+        bytes64 duringChange = depositroot(publicKey, change(recipient), amount, commitment, signature);
         assert(beforeChange == duringChange);
         return (beforeChange, duringChange, depositroot(publicKey, recipient, amount, commitment, signature));
     }

@@ -163,7 +163,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: theQRL/qrvmone
-          ref: fb5e58703b0d4108485386cf74640681c6ae7e6c # main after v0.13.0: TLOAD and TSTORE (EIP-1153), MCOPY (EIP-5656), CLZ (EIP-7939), KECCAK512 and 512-bit storage keys
+          ref: 67c85ea1ccf048c9a36a614c0832c67710ac91f7 # main after v0.13.0: TLOAD and TSTORE (EIP-1153), MCOPY (EIP-5656), CLZ (EIP-7939), KECCAK512, 512-bit storage keys and QRVMC with the SHA-512 precompile address
           path: deps/qrvmone
           submodules: recursive
           persist-credentials: false
@@ -355,7 +355,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: theQRL/qrvmone
-          ref: fb5e58703b0d4108485386cf74640681c6ae7e6c # main after v0.13.0: TLOAD and TSTORE (EIP-1153), MCOPY (EIP-5656), CLZ (EIP-7939), KECCAK512 and 512-bit storage keys
+          ref: 67c85ea1ccf048c9a36a614c0832c67710ac91f7 # main after v0.13.0: TLOAD and TSTORE (EIP-1153), MCOPY (EIP-5656), CLZ (EIP-7939), KECCAK512, 512-bit storage keys and QRVMC with the SHA-512 precompile address
           path: deps/qrvmone
           submodules: recursive
           persist-credentials: false

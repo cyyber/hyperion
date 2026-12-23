@@ -36,6 +36,7 @@
 #include <mldsa_native.h>
 
 #include <algorithm>
+#include <array>
 #include <limits>
 #include <vector>
 
@@ -141,7 +142,7 @@ void QRVMHost::reset()
 	// A lot of precompile addresses had a balance before they became valid addresses for precompiles.
 	// For example all the precompile addresses allocated in Byzantium had a 1 planck balance sent to them
 	// roughly 22 days before the update went live.
-	for (unsigned precompiledAddress = 1; precompiledAddress <= 7; ++precompiledAddress)
+	for (unsigned precompiledAddress = 1; precompiledAddress <= 8; ++precompiledAddress)
 	{
 		qrvmc::address address{precompiledAddress};
 		// 1planck
@@ -201,6 +202,8 @@ qrvmc::Result QRVMHost::call(qrvmc_message const& _message) noexcept
 		return precompileXmssVerify(_message);
 	else if (_message.recipient == "Q00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006"_address)
 		return precompileShake256(_message, shake256ReturnsShortOutput);
+	else if (_message.recipient == "Q00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008"_address)
+		return precompileSha512(_message);
 
 	auto stateBackup = accounts;
 
@@ -397,31 +400,111 @@ qrvmc::bytes64 QRVMHost::convertUintToQRVMC(u512 const& _value)
 namespace
 {
 
+/// @returns the SHA-512 hash (FIPS 180-4) of @a _data.
+bytes sha512(bytes const& _data)
+{
+	static constexpr std::array<uint64_t, 80> roundConstants{{
+		0x428a2f98d728ae22ULL, 0x7137449123ef65cdULL, 0xb5c0fbcfec4d3b2fULL, 0xe9b5dba58189dbbcULL,
+		0x3956c25bf348b538ULL, 0x59f111f1b605d019ULL, 0x923f82a4af194f9bULL, 0xab1c5ed5da6d8118ULL,
+		0xd807aa98a3030242ULL, 0x12835b0145706fbeULL, 0x243185be4ee4b28cULL, 0x550c7dc3d5ffb4e2ULL,
+		0x72be5d74f27b896fULL, 0x80deb1fe3b1696b1ULL, 0x9bdc06a725c71235ULL, 0xc19bf174cf692694ULL,
+		0xe49b69c19ef14ad2ULL, 0xefbe4786384f25e3ULL, 0x0fc19dc68b8cd5b5ULL, 0x240ca1cc77ac9c65ULL,
+		0x2de92c6f592b0275ULL, 0x4a7484aa6ea6e483ULL, 0x5cb0a9dcbd41fbd4ULL, 0x76f988da831153b5ULL,
+		0x983e5152ee66dfabULL, 0xa831c66d2db43210ULL, 0xb00327c898fb213fULL, 0xbf597fc7beef0ee4ULL,
+		0xc6e00bf33da88fc2ULL, 0xd5a79147930aa725ULL, 0x06ca6351e003826fULL, 0x142929670a0e6e70ULL,
+		0x27b70a8546d22ffcULL, 0x2e1b21385c26c926ULL, 0x4d2c6dfc5ac42aedULL, 0x53380d139d95b3dfULL,
+		0x650a73548baf63deULL, 0x766a0abb3c77b2a8ULL, 0x81c2c92e47edaee6ULL, 0x92722c851482353bULL,
+		0xa2bfe8a14cf10364ULL, 0xa81a664bbc423001ULL, 0xc24b8b70d0f89791ULL, 0xc76c51a30654be30ULL,
+		0xd192e819d6ef5218ULL, 0xd69906245565a910ULL, 0xf40e35855771202aULL, 0x106aa07032bbd1b8ULL,
+		0x19a4c116b8d2d0c8ULL, 0x1e376c085141ab53ULL, 0x2748774cdf8eeb99ULL, 0x34b0bcb5e19b48a8ULL,
+		0x391c0cb3c5c95a63ULL, 0x4ed8aa4ae3418acbULL, 0x5b9cca4f7763e373ULL, 0x682e6ff3d6b2b8a3ULL,
+		0x748f82ee5defb2fcULL, 0x78a5636f43172f60ULL, 0x84c87814a1f0ab72ULL, 0x8cc702081a6439ecULL,
+		0x90befffa23631e28ULL, 0xa4506cebde82bde9ULL, 0xbef9a3f7b2c67915ULL, 0xc67178f2e372532bULL,
+		0xca273eceea26619cULL, 0xd186b8c721c0c207ULL, 0xeada7dd6cde0eb1eULL, 0xf57d4f7fee6ed178ULL,
+		0x06f067aa72176fbaULL, 0x0a637dc5a2c898a6ULL, 0x113f9804bef90daeULL, 0x1b710b35131c471bULL,
+		0x28db77f523047d84ULL, 0x32caab7b40c72493ULL, 0x3c9ebe0a15c9bebcULL, 0x431d67c49c100d4cULL,
+		0x4cc5d4becb3e42b6ULL, 0x597f299cfc657e2aULL, 0x5fcb6fab3ad6faecULL, 0x6c44198c4a475817ULL
+	}};
+	auto rotateRight = [](uint64_t _value, unsigned _bits) { return (_value >> _bits) | (_value << (64 - _bits)); };
+
+	// Padding: a one bit, zeros up to 112 bytes modulo 128, and the length in bits as 128 bits.
+	bytes message = _data;
+	message.push_back(0x80);
+	while (message.size() % 128 != 112)
+		message.push_back(0);
+	uint64_t const bitLength = static_cast<uint64_t>(_data.size()) * 8;
+	uint64_t const bitLengthHigh = static_cast<uint64_t>(_data.size()) >> 61;
+	for (int shift = 56; shift >= 0; shift -= 8)
+		message.push_back(static_cast<uint8_t>(bitLengthHigh >> shift));
+	for (int shift = 56; shift >= 0; shift -= 8)
+		message.push_back(static_cast<uint8_t>(bitLength >> shift));
+
+	std::array<uint64_t, 8> state{{
+		0x6a09e667f3bcc908ULL, 0xbb67ae8584caa73bULL, 0x3c6ef372fe94f82bULL, 0xa54ff53a5f1d36f1ULL,
+		0x510e527fade682d1ULL, 0x9b05688c2b3e6c1fULL, 0x1f83d9abfb41bd6bULL, 0x5be0cd19137e2179ULL
+	}};
+	for (size_t block = 0; block < message.size(); block += 128)
+	{
+		std::array<uint64_t, 80> w{};
+		for (size_t i = 0; i < 16; ++i)
+			for (size_t j = 0; j < 8; ++j)
+				w[i] = (w[i] << 8) | message[block + i * 8 + j];
+		for (size_t i = 16; i < 80; ++i)
+		{
+			uint64_t const s0 = rotateRight(w[i - 15], 1) ^ rotateRight(w[i - 15], 8) ^ (w[i - 15] >> 7);
+			uint64_t const s1 = rotateRight(w[i - 2], 19) ^ rotateRight(w[i - 2], 61) ^ (w[i - 2] >> 6);
+			w[i] = w[i - 16] + s0 + w[i - 7] + s1;
+		}
+		std::array<uint64_t, 8> v = state;
+		for (size_t i = 0; i < 80; ++i)
+		{
+			uint64_t const s1 = rotateRight(v[4], 14) ^ rotateRight(v[4], 18) ^ rotateRight(v[4], 41);
+			uint64_t const choice = (v[4] & v[5]) ^ (~v[4] & v[6]);
+			uint64_t const t1 = v[7] + s1 + choice + roundConstants[i] + w[i];
+			uint64_t const s0 = rotateRight(v[0], 28) ^ rotateRight(v[0], 34) ^ rotateRight(v[0], 39);
+			uint64_t const majority = (v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]);
+			uint64_t const t2 = s0 + majority;
+			v = {{t1 + t2, v[0], v[1], v[2], v[3] + t1, v[4], v[5], v[6]}};
+		}
+		for (size_t i = 0; i < 8; ++i)
+			state[i] += v[i];
+	}
+
+	bytes hash;
+	for (uint64_t word: state)
+		for (int shift = 56; shift >= 0; shift -= 8)
+			hash.push_back(static_cast<uint8_t>(word >> shift));
+	return hash;
+}
+
 /// SSZ merkleization helpers for the depositroot precompile (mirrors the
 /// beacon chain's DepositData hash tree root, see go-qrl core/vm/contracts.go).
+/// The beacon chain hashes with SHA-512 over 64-byte chunks.
+size_t constexpr sszChunkSize = 64;
+
 bytes sszHashPair(bytes const& _left, bytes const& _right)
 {
 	bytes joined = _left;
 	joined += _right;
-	return picosha2::hash256(joined);
+	return sha512(joined);
 }
 
-/// Splits @a _data into 32-byte chunks (zero-padding the last one), pads the
+/// Splits @a _data into 64-byte chunks (zero-padding the last one), pads the
 /// chunk list with zero chunks up to @a _limit leaves and merkleizes it.
 bytes sszMerkleize(bytes const& _data, size_t _limit)
 {
 	std::vector<bytes> nodes;
-	for (size_t i = 0; i < _data.size(); i += 32)
+	for (size_t i = 0; i < _data.size(); i += sszChunkSize)
 	{
-		bytes chunk(_data.begin() + static_cast<ptrdiff_t>(i), _data.begin() + static_cast<ptrdiff_t>(std::min(i + 32, _data.size())));
-		chunk.resize(32, 0);
+		bytes chunk(_data.begin() + static_cast<ptrdiff_t>(i), _data.begin() + static_cast<ptrdiff_t>(std::min(i + sszChunkSize, _data.size())));
+		chunk.resize(sszChunkSize, 0);
 		nodes.emplace_back(std::move(chunk));
 	}
 	size_t leaves = 1;
 	while (leaves < _limit)
 		leaves *= 2;
 	while (nodes.size() < leaves)
-		nodes.emplace_back(bytes(32, 0));
+		nodes.emplace_back(bytes(sszChunkSize, 0));
 	while (nodes.size() > 1)
 	{
 		std::vector<bytes> next;
@@ -439,8 +522,8 @@ qrvmc::Result QRVMHost::precompileDepositRoot(qrvmc_message const& _message) noe
 	// Input: DepositData fields concatenated without padding, in SSZ order:
 	//   pubkey(2592) || withdrawal_recipient(64) || amount(8, little-endian) ||
 	//   randao_commitment(64) || signature(4627)
-	// Output: the 32-byte SSZ hash tree root of the DepositData container, as
-	// returned by go-qrl (like sha256). Gas: flat 18000 (go-qrl DepositrootGas).
+	// Output: the 64-byte SSZ hash tree root of the DepositData container, as
+	// returned by go-qrl (like sha512). Gas: flat 18000 (go-qrl DepositrootGas).
 	// go-qrl reads each field with getData, which pads input that is too short with zero bytes and
 	// ignores input past the last field, so the call never fails on the input's length.
 	size_t constexpr pubkeyLength = 2592;
@@ -466,14 +549,15 @@ qrvmc::Result QRVMHost::precompileDepositRoot(qrvmc_message const& _message) noe
 	offset += randaoCommitmentLength;
 	bytes const signature = field(offset, signatureLength);
 
-	// Field roots: fixed-size byte vectors are merkleized over ceil(len / 32)
+	// Field roots: fixed-size byte vectors are merkleized over ceil(len / 64)
 	// chunks; uint64 is a single chunk.
+	auto chunks = [](size_t _length) { return (_length + sszChunkSize - 1) / sszChunkSize; };
 	bytes fieldRoots;
-	fieldRoots += sszMerkleize(pubkey, (pubkeyLength + 31) / 32);
-	fieldRoots += sszMerkleize(withdrawalRecipient, (withdrawalRecipientLength + 31) / 32);
+	fieldRoots += sszMerkleize(pubkey, chunks(pubkeyLength));
+	fieldRoots += sszMerkleize(withdrawalRecipient, chunks(withdrawalRecipientLength));
 	fieldRoots += sszMerkleize(amount, 1);
-	fieldRoots += sszMerkleize(randaoCommitment, (randaoCommitmentLength + 31) / 32);
-	fieldRoots += sszMerkleize(signature, (signatureLength + 31) / 32);
+	fieldRoots += sszMerkleize(randaoCommitment, chunks(randaoCommitmentLength));
+	fieldRoots += sszMerkleize(signature, chunks(signatureLength));
 
 	// static data so that we do not need a release routine...
 	bytes static root;
@@ -543,6 +627,18 @@ qrvmc::Result QRVMHost::precompileSha256(qrvmc_message const& _message) noexcept
 
 	// Base 60 gas + 12 gas / 64-byte VM word.
 	int64_t gas_cost = 60 + 12 * ((static_cast<int64_t>(_message.input_size) + 63) / 64);
+
+	return resultWithGas(_message.gas, gas_cost, hash);
+}
+
+qrvmc::Result QRVMHost::precompileSha512(qrvmc_message const& _message) noexcept
+{
+	// static data so that we do not need a release routine...
+	bytes static hash;
+	hash = sha512(bytes(_message.input_data, _message.input_data + _message.input_size));
+
+	// Base 60 gas + 12 gas / 64-byte VM word.
+	int64_t const gas_cost = 60 + 12 * ((static_cast<int64_t>(_message.input_size) + 63) / 64);
 
 	return resultWithGas(_message.gas, gas_cost, hash);
 }

@@ -328,6 +328,11 @@ BOOST_AUTO_TEST_CASE(go_qrl_xmssverify_vectors)
 	checkGoQrlPrecompileVectors(*m_qrvmcHost, 7, "xmss_verify.json");
 }
 
+BOOST_AUTO_TEST_CASE(go_qrl_sha512_vectors)
+{
+	checkGoQrlPrecompileVectors(*m_qrvmcHost, 8, "sha512.json");
+}
+
 namespace
 {
 
@@ -357,14 +362,14 @@ int64_t gasOfBalanceOf(QRVMHost& _host, uint8_t _address)
 
 BOOST_AUTO_TEST_CASE(only_precompile_addresses_are_always_warm)
 {
-	// go-qrl has the addresses of its precompiles (vm.ActivePrecompiles: 0x01 to 0x07) in the
+	// go-qrl has the addresses of its precompiles (vm.ActivePrecompiles: 0x01 to 0x08) in the
 	// access list of every transaction. The first access in a transaction to any other address
 	// that is not the transaction's own is cold, which costs 2500 gas more (EIP-2929).
 	int64_t const pushGas = 3;
 	int64_t const warmAccessGas = 100;
 	int64_t const coldAccessGas = 2600;
 
-	for (uint8_t address = 1; address <= 7; ++address)
+	for (uint8_t address = 1; address <= 8; ++address)
 		BOOST_TEST_CONTEXT("address " << unsigned(address))
 		{
 			m_qrvmcHost->newBlock();
@@ -372,7 +377,7 @@ BOOST_AUTO_TEST_CASE(only_precompile_addresses_are_always_warm)
 			BOOST_CHECK_EQUAL(gasOfBalanceOf(*m_qrvmcHost, address), pushGas + warmAccessGas);
 		}
 
-	std::vector<uint8_t> const notPrecompiles{0, 8, 9, 10, 255};
+	std::vector<uint8_t> const notPrecompiles{0, 9, 10, 255};
 	for (uint8_t address: notPrecompiles)
 		BOOST_TEST_CONTEXT("address " << unsigned(address))
 		{
@@ -507,13 +512,13 @@ BOOST_AUTO_TEST_CASE(code_hash_is_keccak512)
 		"a4d4a9f44bcab569fabc676e761fe9d097dd191d5d9c71d66250b3e867071553"
 	);
 
-	for (uint64_t precompile = 1; precompile <= 7; ++precompile)
+	for (uint64_t precompile = 1; precompile <= 8; ++precompile)
 		BOOST_TEST_CONTEXT("precompile " << precompile)
 			BOOST_CHECK_EQUAL(
 				QRVMHost::convertFromQRVMC(m_qrvmcHost->get_code_hash(qrvmc::address{precompile})),
 				emptyCodeHash
 			);
-	BOOST_CHECK_EQUAL(QRVMHost::convertFromQRVMC(m_qrvmcHost->get_code_hash(qrvmc::address{8})), h512{});
+	BOOST_CHECK_EQUAL(QRVMHost::convertFromQRVMC(m_qrvmcHost->get_code_hash(qrvmc::address{9})), h512{});
 
 	qrvmc_message message{};
 	message.kind = QRVMC_CREATE;
