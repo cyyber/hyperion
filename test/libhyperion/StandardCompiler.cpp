@@ -178,8 +178,8 @@ BOOST_AUTO_TEST_SUITE(StandardCompiler)
 
 BOOST_AUTO_TEST_CASE(smt_optional_crypto_references_and_calls)
 {
-	std::vector<std::string> const builtins{"mldsa87verify", "shake256", "xmssverify"};
-	std::vector<std::string> const arguments{"(bytes64(0), \"\", \"\", \"\")", "(\"\")", "(\"\", \"\", \"\")"};
+	std::vector<std::string> const builtins{"mldsa87verify", "shake256", "xmssverify", "sha512"};
+	std::vector<std::string> const arguments{"(bytes64(0), \"\", \"\", \"\")", "(\"\")", "(\"\", \"\", \"\")", "(\"\")"};
 	std::string const baseTuple =
 		"(declare-datatypes ((|crypto_type| 0)) (((|crypto_type| "
 		"(|depositroot| (Array |depositroot_input_type| Int)) "
@@ -189,7 +189,7 @@ BOOST_AUTO_TEST_CASE(smt_optional_crypto_references_and_calls)
 		"(|xmssverify| (Array |xmssverify_input_type| Bool))))))";
 	for (auto const& engine: {"chc", "bmc"})
 		for (auto const& form: {"bare"s, "tuple"s, "call"s, "parenthesized_call"s})
-			for (unsigned mask = 0; mask < 8; ++mask)
+			for (unsigned mask = 0; mask < 16; ++mask)
 			{
 				BOOST_TEST_CONTEXT("engine=" << engine << ", form=" << form << ", builtin mask=" << mask)
 				{
@@ -208,7 +208,7 @@ BOOST_AUTO_TEST_CASE(smt_optional_crypto_references_and_calls)
 							else
 								references += builtins[i] + ";";
 						}
-					// Every source shares SHAKE256 when these references include a call to it.
+					// Every source shares SHAKE256 and sha512 when these references include a call to them.
 					sources["b.hyp"]["content"] = "function references() pure { " + references + " } "
 						"contract D { function f(uint x) public pure { assert(x > 0); } }";
 					unsigned const calledMask = (form == "call" || form == "parenthesized_call") ? mask : 0;
@@ -231,16 +231,16 @@ BOOST_AUTO_TEST_CASE(smt_optional_crypto_shadowed_names)
 	Json::Value sources;
 	sources["a.hyp"]["content"] = R"(
 		contract C {
-			function f(uint shake256, uint xmssverify, uint mldsa87verify) public pure {
+			function f(uint shake256, uint xmssverify, uint mldsa87verify, uint sha512) public pure {
 				assert(shake256 > xmssverify);
-				assert(mldsa87verify > 0);
+				assert(mldsa87verify > sha512);
 			}
 		}
 	)";
 	for (auto const& engine: {"chc", "bmc"})
 		for (auto const& query: smtQueries(sources, engine))
-			for (auto const& name: {"shake256", "xmssverify", "mldsa87verify"})
-				BOOST_CHECK_EQUAL(query.find("(|"s + name + "| (Array ") != std::string::npos, name != "shake256"s);
+			for (auto const& name: {"shake256", "xmssverify", "mldsa87verify", "sha512"})
+				BOOST_CHECK_EQUAL(query.find("(|"s + name + "| (Array ") != std::string::npos, name != "shake256"s && name != "sha512"s);
 }
 
 BOOST_AUTO_TEST_CASE(assume_object_input)

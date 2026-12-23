@@ -85,7 +85,7 @@ Validations and Assertions
 - ``revert()``: abort execution and revert state changes
 - ``revert(string memory message)``: abort execution and revert state changes providing an explanatory string
 
-.. index:: cryptography, keccak256, keccak512, sha256, shake256, mldsa87verify, depositroot, xmssverify, addmod, mulmod
+.. index:: cryptography, keccak256, keccak512, sha256, sha512, shake256, mldsa87verify, depositroot, xmssverify, addmod, mulmod
 
 Mathematical and Cryptographic Functions
 ========================================
@@ -93,6 +93,7 @@ Mathematical and Cryptographic Functions
 - ``keccak256(bytes memory) returns (bytes32)``: compute the Keccak-256 hash of the input
 - ``keccak512(bytes memory) returns (bytes64)``: compute the Keccak-512 hash of the input
 - ``sha256(bytes memory) returns (bytes32)``: compute the SHA-256 hash of the input
+- ``sha512(bytes memory) returns (bytes64)``: compute the SHA-512 hash of the input through precompile address ``0x08``
 - ``shake256(bytes memory) returns (bytes64)``: compute a fixed 512-bit SHAKE256 digest through precompile address ``0x06``
 - ``mldsa87verify(bytes64 digest, bytes memory signature, bytes memory publicKey, bytes memory context) returns (bool)``: verify a FIPS 204 ML-DSA-87 signature (4627 bytes) by a public key (2592 bytes) over a 64-byte message representative (a ``bytes64`` value; narrower values need an explicit conversion), with a context of at most 255 bytes; implemented by the precompiled contract at address ``3``
 - ``depositroot(bytes memory pubkey, bytes memory withdrawal_recipient, bytes memory amount, bytes memory randao_commitment, bytes memory sig) returns (bytes64)``: compute the SSZ hash tree root of the beacon chain ``DepositData`` container (2592-byte ML-DSA-87 public key, 64-byte withdrawal recipient, 8-byte little-endian amount, 64-byte RANDAO commitment, 4627-byte signature); implemented by the precompiled contract at address ``1``

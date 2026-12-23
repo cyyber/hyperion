@@ -170,7 +170,7 @@ more details on error handling and when to use which function.
 ``revert(string memory reason)``
     abort execution and revert state changes, providing an explanatory string
 
-.. index:: keccak256, keccak512, sha256, shake256, mldsa87verify, depositroot, xmssverify, addmod, mulmod, cryptography,
+.. index:: keccak256, keccak512, sha256, sha512, shake256, mldsa87verify, depositroot, xmssverify, addmod, mulmod, cryptography,
 
 .. _mathematical-and-cryptographic-functions:
 
@@ -198,6 +198,9 @@ Earlier releases used ``uint256`` parameters and return values.
 ``sha256(bytes memory) returns (bytes32)``
     compute the SHA-256 hash of the input
 
+``sha512(bytes memory) returns (bytes64)``
+    compute the SHA-512 hash of the input through precompile address ``0x08``. This is the hash the beacon chain uses for its hash tree roots, such as the one ``depositroot`` returns.
+
 ``shake256(bytes memory) returns (bytes64)``
     compute a fixed 512-bit SHAKE256 digest of the input through precompile address ``0x06``
 
@@ -216,7 +219,7 @@ Earlier releases used ``uint256`` parameters and return values.
 
 .. note::
 
-    When running ``sha256``, ``shake256``, ``mldsa87verify``, ``depositroot`` or ``xmssverify`` on a *private blockchain*, you might encounter Out-of-Gas. This is because these functions are implemented as "precompiled contracts" and only really exist after they receive the first message (although their contract code is hardcoded). Messages to non-existing contracts are more expensive and thus the execution might run into an Out-of-Gas error. A workaround for this problem is to first send Planck (1 for example) to each of the contracts before you use them in your actual contracts. This is not an issue on the main or test net.
+    When running ``sha256``, ``sha512``, ``shake256``, ``mldsa87verify``, ``depositroot`` or ``xmssverify`` on a *private blockchain*, you might encounter Out-of-Gas. This is because these functions are implemented as "precompiled contracts" and only really exist after they receive the first message (although their contract code is hardcoded). Messages to non-existing contracts are more expensive and thus the execution might run into an Out-of-Gas error. A workaround for this problem is to first send Planck (1 for example) to each of the contracts before you use them in your actual contracts. This is not an issue on the main or test net.
 
 .. index:: balance, codehash, send, transfer, call, delegatecall, staticcall
 

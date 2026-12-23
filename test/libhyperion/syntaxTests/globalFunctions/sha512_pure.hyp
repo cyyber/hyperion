@@ -1,0 +1,10 @@
+contract C {
+    bytes64 constant ABC = sha512("abc");
+    function f(bytes memory data) public pure returns (bytes64) {
+        return sha512(data);
+    }
+    function g(bytes calldata data) external pure returns (bytes64) {
+        return sha512(data);
+    }
+}
+// ----

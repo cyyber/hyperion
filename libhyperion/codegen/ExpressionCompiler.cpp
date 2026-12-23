@@ -1134,11 +1134,13 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 		}
 		case FunctionType::Kind::SHA256:
 		case FunctionType::Kind::SHAKE256:
+		case FunctionType::Kind::SHA512:
 		{
 			_functionCall.expression().accept(*this);
 			static std::map<FunctionType::Kind, u256> const contractAddresses{
 				{FunctionType::Kind::SHA256, 2},
-				{FunctionType::Kind::SHAKE256, 6}
+				{FunctionType::Kind::SHAKE256, 6},
+				{FunctionType::Kind::SHA512, 8}
 			};
 			m_context << contractAddresses.at(function.kind());
 			for (unsigned i = function.sizeOnStack(); i > 0; --i)
@@ -1765,6 +1767,7 @@ bool ExpressionCompiler::visit(MemberAccess const& _memberAccess)
 					case FunctionType::Kind::SHA256:
 					case FunctionType::Kind::XMSSVerify:
 					case FunctionType::Kind::SHAKE256:
+					case FunctionType::Kind::SHA512:
 					case FunctionType::Kind::MLDSA87Verify:
 					default:
 						hypAssert(false, "unsupported member function");
@@ -2768,6 +2771,7 @@ void ExpressionCompiler::appendExternalFunctionCall(
 		expectedPrecompileReturnSize = 32;
 		break;
 	case FunctionType::Kind::SHAKE256:
+	case FunctionType::Kind::SHA512:
 		expectedPrecompileReturnSize = 64;
 		break;
 	default:

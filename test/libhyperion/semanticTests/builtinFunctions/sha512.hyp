@@ -1,0 +1,47 @@
+contract C {
+    bytes64 constant ABC = sha512("abc");
+    bytes data;
+
+    function f() public returns (bytes64) {
+        return sha512("abc");
+    }
+
+    function constantValue() public returns (bytes64) {
+        return ABC;
+    }
+
+    function empty() public returns (bytes64) {
+        return sha512("");
+    }
+
+    // 200 bytes, more than one 128-byte block of SHA-512.
+    function fromStorage() public returns (bytes64) {
+        data = new bytes(200);
+        for (uint i = 0; i < 200; i++)
+            data[i] = bytes1(uint8(i + 2));
+        return sha512(data);
+    }
+
+    function raw(uint256 length, uint256 suppliedGas) public view returns (bool, uint256) {
+        (bool success, bytes memory output) = address(8).staticcall{gas: suppliedGas}(new bytes(length));
+        return (success, output.length);
+    }
+}
+// ====
+// compileViaYul: also
+// ----
+// f() -> 0xddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f
+// constantValue() -> 0xddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f
+// empty() -> 0xcf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e
+// fromStorage() -> 0x9c73157f952b796229439c8bb0dbc69944657b90849943730cb9ae849fa8f1835b7710922e9b07853522d1f820e7ad097a69785645b59f0e42965f1899e3add7
+// gas irOptimized: 265192
+// gas legacy: 344781
+// gas legacyOptimized: 321366
+// raw(uint256,uint256): 0, 60 -> true, 64
+// raw(uint256,uint256): 0, 59 -> false, 0
+// raw(uint256,uint256): 1, 72 -> true, 64
+// raw(uint256,uint256): 1, 71 -> false, 0
+// raw(uint256,uint256): 64, 72 -> true, 64
+// raw(uint256,uint256): 64, 71 -> false, 0
+// raw(uint256,uint256): 65, 84 -> true, 64
+// raw(uint256,uint256): 65, 83 -> false, 0

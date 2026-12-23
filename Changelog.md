@@ -3,6 +3,12 @@
 Breaking Changes:
  * Type System: `depositroot` returns `bytes64` instead of `bytes32`. go-qrl's `depositroot` precompile returns the 64-byte hash tree root the beacon chain computes now, with SHA-512 over 64-byte chunks. The generated code reads 64 bytes and reverts when the precompile returns data of another size, so a contract compiled by an earlier version reverts on every call to `depositroot` on such a chain. Code that keeps the root in a `bytes32` no longer compiles.
 
+Language Features:
+ * General: Add the global function `sha512(bytes memory) returns (bytes64)` for the SHA-512 hash of its argument, the hash the beacon chain uses for its hash tree roots. It calls go-qrl's `sha512` precompile at address `8` in both code generators, which read 64 bytes and revert when the precompile returns data of another size. A declaration named `sha512` shadows it, with the warning every shadowed builtin gets.
+
+Compiler Features:
+ * SMTChecker: Model `sha512` as an uninterpreted function of its argument, as `shake256` and `keccak512` are.
+
 Build System:
  * Tests: Compute the 64-byte root in the test host's `depositroot` precompile and give the host go-qrl's `sha512` precompile at `0x08`, which is always warm as the other precompile addresses are. Both are checked against test vectors of go-qrl. For the warm address the imported QRVMC moves to the revision whose `MockedHost` has it, and the pinned QRVM test engine to the one built on that revision, in which only the test tools differ.
 

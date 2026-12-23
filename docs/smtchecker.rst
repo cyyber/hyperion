@@ -929,7 +929,8 @@ the arguments.
 |``gasleft``, ``blockhash``,        |Abstracted with UF.                   |
 |``keccak256``, ``sha256``,         |                                      |
 |``depositroot``, ``xmssverify``,   |                                      |
-|``mldsa87verify``, ``shake256``    |                                      |
+|``mldsa87verify``, ``shake256``,   |                                      |
+|``sha512``                         |                                      |
 +-----------------------------------+--------------------------------------+
 |pure functions without             |Abstracted with UF                    |
 |implementation (external or        |                                      |
@@ -955,7 +956,7 @@ deterministic, and can be easily done for pure functions.  It is however
 difficult to do this with general external functions, since they might depend
 on state variables.
 
-``shake256`` is modelled as a deterministic UF returning two unsigned 256-bit
+``shake256`` and ``sha512`` are each modelled as a deterministic UF returning two unsigned 256-bit
 integer halves, each constrained to its full range. The halves are combined as
 ``high * 2**256 + low`` to represent the complete 64-byte result. Equal arguments
 produce equal results, including across function calls. Concrete digest values

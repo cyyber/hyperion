@@ -2572,7 +2572,8 @@ void TypeChecker::typeCheckFunctionGeneralChecks(
 				_functionType->kind() == FunctionType::Kind::KECCAK256 ||
 				_functionType->kind() == FunctionType::Kind::KECCAK512 ||
 				_functionType->kind() == FunctionType::Kind::SHA256 ||
-				_functionType->kind() == FunctionType::Kind::SHAKE256
+				_functionType->kind() == FunctionType::Kind::SHAKE256 ||
+				_functionType->kind() == FunctionType::Kind::SHA512
 			)
 			{
 				hypAssert(!isVariadic, "");
@@ -2696,7 +2697,8 @@ void TypeChecker::typeCheckFunctionGeneralChecks(
 					_functionType->kind() == FunctionType::Kind::KECCAK256 ||
 					_functionType->kind() == FunctionType::Kind::KECCAK512 ||
 					_functionType->kind() == FunctionType::Kind::SHA256 ||
-					_functionType->kind() == FunctionType::Kind::SHAKE256
+					_functionType->kind() == FunctionType::Kind::SHAKE256 ||
+					_functionType->kind() == FunctionType::Kind::SHA512
 				)
 					return {
 						7556_error,

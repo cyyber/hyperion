@@ -1753,6 +1753,7 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 		break;
 	case FunctionType::Kind::SHA256:
 	case FunctionType::Kind::SHAKE256:
+	case FunctionType::Kind::SHA512:
 	{
 		hypAssert(!_functionCall.annotation().tryCall);
 		hypAssert(!functionType->valueSet());
@@ -1762,6 +1763,7 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 		static std::map<FunctionType::Kind, std::tuple<unsigned, size_t, size_t>> precompiles = {
 			{FunctionType::Kind::SHA256, std::make_tuple(2, 0, 32)},
 			{FunctionType::Kind::SHAKE256, std::make_tuple(6, 0, 64)},
+			{FunctionType::Kind::SHA512, std::make_tuple(8, 0, 64)},
 		};
 		auto [ address, offset, outputSize ] = precompiles[functionType->kind()];
 		TypePointers argumentTypes;
@@ -2282,6 +2284,7 @@ void IRGeneratorForStatements::endVisit(MemberAccess const& _memberAccess)
 				case FunctionType::Kind::SHA256:
 				case FunctionType::Kind::XMSSVerify:
 				case FunctionType::Kind::SHAKE256:
+				case FunctionType::Kind::SHA512:
 				case FunctionType::Kind::MLDSA87Verify:
 				default:
 					hypAssert(false, "unsupported member function");

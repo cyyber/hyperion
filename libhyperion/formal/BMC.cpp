@@ -645,6 +645,7 @@ void BMC::endVisit(FunctionCall const& _funCall)
 	case FunctionType::Kind::SHA256:
 	case FunctionType::Kind::XMSSVerify:
 	case FunctionType::Kind::SHAKE256:
+	case FunctionType::Kind::SHA512:
 	case FunctionType::Kind::MLDSA87Verify:
 	case FunctionType::Kind::BlockHash:
 	case FunctionType::Kind::AddMod:

@@ -633,12 +633,14 @@ qrvmc::Result QRVMHost::precompileSha256(qrvmc_message const& _message) noexcept
 
 qrvmc::Result QRVMHost::precompileSha512(qrvmc_message const& _message) noexcept
 {
+	// Base 60 gas + 12 gas / 64-byte VM word.
+	int64_t const gas_cost = 60 + 12 * ((static_cast<int64_t>(_message.input_size) + 63) / 64);
+	if (_message.gas < gas_cost)
+		return resultWithGas(_message.gas, gas_cost, {});
+
 	// static data so that we do not need a release routine...
 	bytes static hash;
 	hash = sha512(bytes(_message.input_data, _message.input_data + _message.input_size));
-
-	// Base 60 gas + 12 gas / 64-byte VM word.
-	int64_t const gas_cost = 60 + 12 * ((static_cast<int64_t>(_message.input_size) + 63) / 64);
 
 	return resultWithGas(_message.gas, gas_cost, hash);
 }
