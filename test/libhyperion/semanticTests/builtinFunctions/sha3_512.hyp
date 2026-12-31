@@ -1,0 +1,44 @@
+// The expected hashes were computed with Python's hashlib.sha3_512.
+contract C {
+    bytes stored;
+
+    function empty() public pure returns (bytes64) {
+        return sha3_512("");
+    }
+    function literal() public pure returns (bytes64) {
+        return sha3_512("abc");
+    }
+    function fromMemory(bytes memory data) public pure returns (bytes64) {
+        return sha3_512(data);
+    }
+    function fromCalldata(bytes calldata data) external pure returns (bytes64) {
+        return sha3_512(data);
+    }
+    function fromStorage(bytes memory data) public returns (bytes64) {
+        stored = data;
+        return sha3_512(stored);
+    }
+    function packed(uint a, uint b) public pure returns (bytes64) {
+        return sha3_512(abi.encodePacked(a, b));
+    }
+    // The hash fills the 64 bytes: neither half is zero.
+    function halves() public pure returns (bytes32 high, bytes32 low) {
+        bytes64 hash = sha3_512("abc");
+        high = bytes32(hash);
+        low = bytes32(uint256(uint512(hash)));
+    }
+}
+// ----
+// empty() -> 0xa69f73cca23a9ac5c8b567dc185a756e97c982164fe25859e0d1dcc1475c80a615b2123af1f5f94c11e3e9402c3ac558f500199d95b6d3e301758586281dcd26
+// literal() -> 0xb751850b1a57168a5693cd924b6b096e08f621827444f70d884f5d0240d2712e10e116e9192af3c91a7ec57647e3934057340b4cf408d5a56592f8274eec53f0
+// fromMemory(bytes): 0x40, 0 -> 0xa69f73cca23a9ac5c8b567dc185a756e97c982164fe25859e0d1dcc1475c80a615b2123af1f5f94c11e3e9402c3ac558f500199d95b6d3e301758586281dcd26
+// fromMemory(bytes): 0x40, 3, "abc" -> 0xb751850b1a57168a5693cd924b6b096e08f621827444f70d884f5d0240d2712e10e116e9192af3c91a7ec57647e3934057340b4cf408d5a56592f8274eec53f0
+// fromMemory(bytes): 0x40, 5, "hello" -> 0x75d527c368f2efe848ecf6b073a36767800805e9eef2b1857d5f984f036eb6df891d75f72d9b154518c1cd58835286d1da9a38deba3de98b5a53e5ed78a84976
+// fromMemory(bytes): 0x40, 65, 0, 0 -> 0x8d45561a1e1b74796d748a346060b0edff3f34002a40702918de5cd4bcc4a20832b57c9aa2ff8e5803ac21cfbe59a873f7b1e83f4351801b2db6875fdf69f054
+// fromCalldata(bytes): 0x40, 3, "abc" -> 0xb751850b1a57168a5693cd924b6b096e08f621827444f70d884f5d0240d2712e10e116e9192af3c91a7ec57647e3934057340b4cf408d5a56592f8274eec53f0
+// fromCalldata(bytes): 0x40, 65, 0, 0 -> 0x8d45561a1e1b74796d748a346060b0edff3f34002a40702918de5cd4bcc4a20832b57c9aa2ff8e5803ac21cfbe59a873f7b1e83f4351801b2db6875fdf69f054
+// fromStorage(bytes): 0x40, 3, "abc" -> 0xb751850b1a57168a5693cd924b6b096e08f621827444f70d884f5d0240d2712e10e116e9192af3c91a7ec57647e3934057340b4cf408d5a56592f8274eec53f0
+// fromStorage(bytes): 0x40, 65, 0, 0 -> 0x8d45561a1e1b74796d748a346060b0edff3f34002a40702918de5cd4bcc4a20832b57c9aa2ff8e5803ac21cfbe59a873f7b1e83f4351801b2db6875fdf69f054
+// packed(uint512,uint512): 1, 2 -> 0x6765dc6a0a61902dc4e2e57defaf0345b0d719913c8eb896f17716be5bf6f54a1398e53c49e90ceac32ffbf97bd245aa1c0e64ac0238cce6d9aee1f4300af210
+// packed(uint512,uint512): 5, 0 -> 0xf43ba8acef2e8412b908df7ebbd893613fd56e5b51a1cb11a752ea28f408b96c0ed41dc090a29196003deb426bb5a0dd5b3427146f9012addf832994979f76a6
+// halves() -> 0xb751850b1a57168a5693cd924b6b096e08f621827444f70d884f5d0240d2712e0000000000000000000000000000000000000000000000000000000000000000, 0x10e116e9192af3c91a7ec57647e3934057340b4cf408d5a56592f8274eec53f00000000000000000000000000000000000000000000000000000000000000000

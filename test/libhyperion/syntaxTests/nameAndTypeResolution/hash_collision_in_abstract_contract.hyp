@@ -1,7 +1,8 @@
+// ABI pair from the go-qrl four-byte selector table.
 // This contract used to throw
 abstract contract D {
-    function bpes() public {}
-    function dfus() public {}
+    function last_offer_id() public {}
+    function membersNumber() public {}
 }
 contract C {
     D d;
@@ -10,4 +11,4 @@ contract C {
     }
 }
 // ----
-// TypeError 1860: (31-114): Function signature hash collision for dfus()
+// TypeError 1860: (85-186): Function signature hash collision for membersNumber()

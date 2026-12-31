@@ -8,7 +8,7 @@ contract C {
     function index() internal view returns (uint i) {
         assembly {
             mstore(0, a.slot)
-            i := add(sub(0, keccak512(0, 0x40)), 1)
+            i := add(sub(0, sha3_512(0, 0x40)), 1)
         }
     }
     function read() public returns (uint) {

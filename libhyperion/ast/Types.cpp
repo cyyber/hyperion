@@ -3046,6 +3046,7 @@ std::string FunctionType::richIdentifier() const
 	case Kind::Transfer: id += "transfer"; break;
 	case Kind::KECCAK256: id += "keccak256"; break;
 	case Kind::KECCAK512: id += "keccak512"; break;
+	case Kind::SHA3_512: id += "sha3_512"; break;
 	case Kind::Revert: id += "revert"; break;
 	case Kind::DepositRoot: id += "depositroot"; break;
 	case Kind::SHA256: id += "sha256"; break;
@@ -3440,7 +3441,7 @@ MemberList::MemberMap FunctionType::nativeMembers(ASTNode const* _scope) const
 		return {{"selector", TypeProvider::fixedBytes(4)}};
 	case Kind::Event:
 	{
-		// The selector of an event is the Keccak-512 hash of its signature, which fills a topic.
+		// The selector of an event is the SHA3-512 hash of its signature, which fills a topic.
 		if (!(dynamic_cast<EventDefinition const&>(declaration()).isAnonymous()))
 			return {{"selector", TypeProvider::fixedBytes(64)}};
 		return MemberList::MemberMap();
@@ -3658,6 +3659,7 @@ bool FunctionType::isPure() const
 	return
 		m_kind == Kind::KECCAK256 ||
 		m_kind == Kind::KECCAK512 ||
+		m_kind == Kind::SHA3_512 ||
 		m_kind == Kind::DepositRoot ||
 		m_kind == Kind::SHA256 ||
 		m_kind == Kind::XMSSVerify ||
@@ -3796,6 +3798,7 @@ bool FunctionType::padArguments() const
 	case Kind::MLDSA87Verify:
 	case Kind::KECCAK256:
 	case Kind::KECCAK512:
+	case Kind::SHA3_512:
 	case Kind::DepositRoot:
 	case Kind::XMSSVerify:
 	case Kind::ABIEncodePacked:

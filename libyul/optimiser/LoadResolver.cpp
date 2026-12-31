@@ -109,8 +109,9 @@ void LoadResolver::tryEvaluateKeccak(
 	std::vector<Expression> const& _arguments
 )
 {
-	// A Keccak-256 hash is in the low 256 bits of the word, a Keccak-512 hash fills it.
-	bool const fillsWord = _function == m_dialect.wordHashFunction({});
+	// A Keccak-256 hash is in the low 256 bits of the word, both 512-bit hashes fill it.
+	bool const sha3 = _function == "sha3_512"_yulstring;
+	bool const fillsWord = sha3 || _function == m_dialect.wordHashFunction({});
 	yulAssert(_arguments.size() == 2, "");
 	Identifier const* memoryKey = std::get_if<Identifier>(&_arguments.at(0));
 	Identifier const* length = std::get_if<Identifier>(&_arguments.at(1));
@@ -157,6 +158,8 @@ void LoadResolver::tryEvaluateKeccak(
 				debugDataOf(_e),
 				LiteralKind::Number,
 				YulString{(
+					sha3 ?
+					u512(h512::Arith(sha3_512(contentAsBytes))) :
 					fillsWord ?
 					u512(h512::Arith(keccak512(contentAsBytes))) :
 					u512(u256(keccak256(contentAsBytes)))

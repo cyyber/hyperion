@@ -51,11 +51,11 @@ contract Test {
     }
 }
 // ----
-// hello() -> left(0x0a3c7b1e)
-// world() -> left(0xb4175e83)
-// ERC165_interfaceId() -> left(0x423fc3bb)
+// hello() -> left(0xb47da913)
+// world() -> left(0x871b9aff)
+// ERC165_interfaceId() -> left(0xe9991935)
 // hello_world() -> left(0xc6be8b58)
-// hello_world_interfaceId() -> left(0xbe2b259d)
-// ghello_world_interfaceId() -> left(0xbe2b259d)
-// other() -> left(0x9b657694)
-// hello_world_derived_interfaceId() -> left(0x9b657694)
+// hello_world_interfaceId() -> left(0x336633ec)
+// ghello_world_interfaceId() -> left(0x336633ec)
+// other() -> left(0x9c058813)
+// hello_world_derived_interfaceId() -> left(0x9c058813)

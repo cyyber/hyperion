@@ -32,7 +32,7 @@ namespace hyperion::yul
  * Optimisation stage that replaces expressions of type ``sload(x)`` and ``mload(x)`` by the value
  * currently stored in storage resp. memory, if known.
  *
- * Also evaluates simple ``keccak256(a, c)`` and ``keccak512(a, c)`` when the value at memory
+ * Also evaluates simple ``keccak256(a, c)``, ``keccak512(a, c)`` and ``sha3_512(a, c)`` when the value at memory
  * location `a` is known and `c` is a constant not larger than the VM word size.
  *
  * Works best if the code is in SSA form.
@@ -68,16 +68,16 @@ protected:
 		std::vector<Expression> const& _arguments
 	);
 
-	/// Evaluates simple ``keccak256(a, c)`` and ``keccak512(a, c)`` when the value at memory location
+	/// Evaluates simple ``keccak256(a, c)``, ``keccak512(a, c)`` and ``sha3_512(a, c)`` when the value at memory location
 	/// ``a`` is known and `c` is a constant not larger than the VM word size.
-	/// @param _function the hash function called, keccak256 or keccak512.
+	/// @param _function the hash function called, keccak256, keccak512 or sha3_512.
 	void tryEvaluateKeccak(
 		Expression& _e,
 		YulString _function,
 		std::vector<Expression> const& _arguments
 	);
 
-	/// If the AST contains `msize`, then we skip resolving `mload`, `keccak256` and `keccak512`.
+	/// If the AST contains `msize`, then we skip resolving `mload`, `keccak256`, `keccak512` and `sha3_512`.
 	bool m_containsMSize = false;
 	/// The --optimize-runs parameter. Value `nullopt` represents creation code.
 	std::optional<size_t> m_expectedExecutionsPerDeployment;

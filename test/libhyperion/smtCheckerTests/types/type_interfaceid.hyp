@@ -14,9 +14,9 @@ contract C {
 	function f() public pure {
 		assert(type(I1).interfaceId == 0);
 		assert(type(I2).interfaceId != 0);
-		assert(type(I2).interfaceId == 0x683a9e97);
+		assert(type(I2).interfaceId == 0x5e808792);
 		assert(type(I2).interfaceId != 0);
-		assert(type(I3).interfaceId == 0x069d5833);
+		assert(type(I3).interfaceId == 0x7e94a980);
 	}
 	function g() public pure {
 		assert(type(I1).interfaceId == type(I2).interfaceId);

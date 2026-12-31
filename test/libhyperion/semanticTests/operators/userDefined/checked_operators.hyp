@@ -18,5 +18,5 @@ contract C {
     }
 }
 // ----
-// testCheckedOperator() -> FAILURE, hex"137f82bd", 0x11
-// testCheckedOperatorInUncheckedBlock() -> FAILURE, hex"137f82bd", 0x11
+// testCheckedOperator() -> FAILURE, hex"7a08076c", 0x11
+// testCheckedOperatorInUncheckedBlock() -> FAILURE, hex"7a08076c", 0x11

@@ -70,8 +70,7 @@ struct LinkerObject
 	/// @returns the `$...$` hash marker used inside a library-address placeholder.
 	/// The full bytecode placeholder is 2 * AddressBytes hex characters (128
 	/// with the current 64-byte address width): `__` + marker + `__`.
-	/// The marker is built from keccak256(_libraryName), extended by hashing
-	/// and concatenating more material until it fills the placeholder.
+	/// The marker contains the first 122 hex digits of SHA3-512(_libraryName).
 	static std::string libraryPlaceholder(std::string const& _libraryName);
 
 	bool operator<(LinkerObject const& _other) const;

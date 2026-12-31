@@ -1182,7 +1182,7 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 		std::vector<std::string> nonIndexedArgs;
 		TypePointers nonIndexedArgTypes;
 		TypePointers nonIndexedParamTypes;
-		// The first topic is the Keccak-512 hash of the event signature, which fills the topic.
+		// The first topic is the SHA3-512 hash of the event signature, which fills the topic.
 		if (!event.isAnonymous())
 			define(indexedArgs.emplace_back(m_context.newYulVariable(), *TypeProvider::fixedBytes(64))) <<
 				formatNumber(u512(h512::Arith(eventSelectorFromSignature(functionType->externalSignature())))) << "\n";
@@ -1387,14 +1387,14 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 				std::string freeMemoryPre = m_context.newYulVariable();
 				appendCode() << "let " << freeMemoryPre << " := " << m_utils.allocateUnboundedFunction() << "()\n";
 				IRVariable array = convert(*arguments[0], *TypeProvider::bytesMemory());
-				// The selector is the first four bytes of the Keccak-512 hash of the signature. The hash
+				// The selector is the first four bytes of the SHA3-512 hash of the signature. The hash
 				// fills the word, so the conversion to bytes4 below keeps exactly those bytes.
 				IRVariable hashVariable(m_context.newYulVariable(), *TypeProvider::fixedBytes(64));
 
 				std::string dataAreaFunction = m_utils.arrayDataAreaFunction(*TypeProvider::bytesMemory());
 				std::string arrayLengthFunction = m_utils.arrayLengthFunction(*TypeProvider::bytesMemory());
 				define(hashVariable) <<
-					"keccak512(" <<
+					"sha3_512(" <<
 					(dataAreaFunction + "(" + array.commaSeparatedList() + ")") <<
 					", " <<
 					(arrayLengthFunction + "(" + array.commaSeparatedList() +")") <<
@@ -1509,12 +1509,13 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 	}
 	case FunctionType::Kind::KECCAK256:
 	case FunctionType::Kind::KECCAK512:
+	case FunctionType::Kind::SHA3_512:
 	{
 		hypAssert(arguments.size() == 1);
 		// The keccak256 result is a bytes32 and must be left-aligned in the VM word, where the keccak256
-		// builtin leaves it in the low 256 bits. The keccak512 result is a bytes64, and fills the word
-		// as the keccak512 builtin leaves it.
-		bool const fillsWord = functionType->kind() == FunctionType::Kind::KECCAK512;
+		// builtin leaves it in the low 256 bits. The 512-bit hashes fill the word.
+		bool const sha3 = functionType->kind() == FunctionType::Kind::SHA3_512;
+		bool const fillsWord = functionType->kind() != FunctionType::Kind::KECCAK256;
 
 		ArrayType const* arrayType = TypeProvider::bytesMemory();
 
@@ -1523,6 +1524,8 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 			// Optimization: Compute the hash of string literals at compile-time.
 			define(_functionCall) <<
 				(
+					sha3 ?
+					"0x" + sha3_512(stringLiteral->value()).hex() :
 					fillsWord ?
 					"0x" + keccak512(asBytes(stringLiteral->value())).hex() :
 					"0x" + keccak256(stringLiteral->value()).hex() + std::string((VMWordBytes - 32) * 2, '0')
@@ -1536,7 +1539,7 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 			std::string dataAreaFunction = m_utils.arrayDataAreaFunction(*arrayType);
 			std::string arrayLengthFunction = m_utils.arrayLengthFunction(*arrayType);
 			std::string const hash =
-				std::string(fillsWord ? "keccak512" : "keccak256") +
+				std::string(sha3 ? "sha3_512" : fillsWord ? "keccak512" : "keccak256") +
 				"(" +
 				dataAreaFunction + "(" + array.commaSeparatedList() + ")" +
 				", " +
@@ -1654,7 +1657,7 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 		std::string args;
 		for (size_t i = 0; i < arguments.size(); ++i)
 			args += (args.empty() ? "" : ", ") + expressionAsType(*arguments[i], *(parameterTypes[i]));
-		// BLOCKHASH pushes a Keccak-512 hash, which fills the word as the bytes64 result does.
+		// BLOCKHASH pushes a SHA3-512 hash, which fills the word as the bytes64 result does.
 		define(_functionCall) << functions[functionType->kind()] << "(" << args << ")\n";
 		break;
 	}
@@ -1931,7 +1934,7 @@ void IRGeneratorForStatements::endVisit(MemberAccess const& _memberAccess)
 				")\n";
 		}
 		else if (member == "codehash")
-			// EXTCODEHASH pushes a Keccak-512 hash, which fills the word as the bytes64 result does.
+			// EXTCODEHASH pushes a SHA3-512 hash, which fills the word as the bytes64 result does.
 			define(_memberAccess) <<
 				"extcodehash(" <<
 				expressionAsType(_memberAccess.expression(), *TypeProvider::address()) <<
@@ -1984,7 +1987,7 @@ void IRGeneratorForStatements::endVisit(MemberAccess const& _memberAccess)
 				hypAssert(
 					!(dynamic_cast<EventDefinition const&>(functionType.declaration()).isAnonymous())
 				);
-				// The event selector is a bytes64, the Keccak-512 hash of the signature.
+				// The event selector is a bytes64, the SHA3-512 hash of the signature.
 				define(IRVariable{_memberAccess}) << formatNumber(
 					u512(h512::Arith(util::eventSelectorFromSignature(functionType.externalSignature())))
 				) << "\n";

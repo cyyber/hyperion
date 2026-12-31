@@ -1,15 +1,15 @@
 
 ======= linking_unqualified_library_name/contract1.hyp:C =======
 Binary:
-<BYTECODE REMOVED>__$e63096606d137dcf30e58fffe71ce66a83025c6b831b44ad3291ebccbbce7182dac97a8f0af83936e4d33f311bbb8f2785580776fb1bba09778926d59b$__<BYTECODE REMOVED>
+<BYTECODE REMOVED>__$a576c607daa3a2136cf75aecadff0217c32730c4d96db364a07f85f84e4dd9262caa47fbd6a38c37c0a8b2a9016f9cbcaab83dc0eadfe2c2685db4185e$__<BYTECODE REMOVED>
 
-// $e63096606d137dcf30e58fffe71ce66a83025c6b831b44ad3291ebccbbce7182dac97a8f0af83936e4d33f311bbb8f2785580776fb1bba09778926d59b$ -> linking_unqualified_library_name/error.hyp:Log
+// $a576c607daa3a2136cf75aecadff0217c32730c4d96db364a07f85f84e4dd9262caa47fbd6a38c37c0a8b2a9016f9cbcaab83dc0eadfe2c2685db4185e$ -> linking_unqualified_library_name/error.hyp:Log
 
 ======= linking_unqualified_library_name/contract2.hyp:C =======
 Binary:
-<BYTECODE REMOVED>__$7ecfe524f6f11235043731781d2064511ee621c8123fb0c54d6f6087614a623f9f07c50a156f0fb87c8b8d22fa59a6ecba7242a4d0bed832f566515218$__<BYTECODE REMOVED>
+<BYTECODE REMOVED>__$e2cd4656b05f589acb019fe3df46b1f183c0dcfd2be70ea55b1d4b6d6975f87e3a1abf87d4ee2d53bbbdfd55ffc2d57530cd120cae2ff27cb96bde8481$__<BYTECODE REMOVED>
 
-// $7ecfe524f6f11235043731781d2064511ee621c8123fb0c54d6f6087614a623f9f07c50a156f0fb87c8b8d22fa59a6ecba7242a4d0bed832f566515218$ -> linking_unqualified_library_name/math.hyp:Log
+// $e2cd4656b05f589acb019fe3df46b1f183c0dcfd2be70ea55b1d4b6d6975f87e3a1abf87d4ee2d53bbbdfd55ffc2d57530cd120cae2ff27cb96bde8481$ -> linking_unqualified_library_name/math.hyp:Log
 
 ======= linking_unqualified_library_name/error.hyp:Log =======
 Binary:

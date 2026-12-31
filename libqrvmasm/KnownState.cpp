@@ -175,6 +175,7 @@ KnownState::StoreOperation KnownState::feedItem(AssemblyItem const& _item, bool 
 				break;
 			case Instruction::KECCAK256:
 			case Instruction::KECCAK512:
+			case Instruction::SHA3_512:
 				setStackElement(
 					m_stackHeight + static_cast<int>(_item.deposit()),
 					applyKeccak(_item.instruction(), arguments.at(0), arguments.at(1), _item.location())
@@ -397,7 +398,7 @@ KnownState::Id KnownState::applyKeccak(
 )
 {
 	assertThrow(
-		_instruction == Instruction::KECCAK256 || _instruction == Instruction::KECCAK512,
+		_instruction == Instruction::KECCAK256 || _instruction == Instruction::KECCAK512 || _instruction == Instruction::SHA3_512,
 		OptimizerException,
 		"Not a hash instruction."
 	);
@@ -429,8 +430,10 @@ KnownState::Id KnownState::applyKeccak(
 		for (Id a: arguments)
 			data += toBigEndian(*m_expressionClasses->knownConstant(a));
 		data.resize(length);
-		// A Keccak-256 hash is in the low 256 bits of the word, a Keccak-512 hash fills it.
+		// A Keccak-256 hash is in the low 256 bits of the word, both 512-bit hashes fill it.
 		u512 const hash =
+			_instruction == Instruction::SHA3_512 ?
+			u512(util::h512::Arith(util::sha3_512(data))) :
 			_instruction == Instruction::KECCAK512 ?
 			u512(util::h512::Arith(util::keccak512(data))) :
 			u512(u256(util::keccak256(data)));

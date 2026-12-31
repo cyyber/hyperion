@@ -34,7 +34,7 @@ contract ContractWithFunctionNotCalled2 is ContractWithFunctionCalledSuper {
     function funcNotCalled() public {
         uint256 i = 0;
         address three = address(new ContractWithFunctionNotCalled());
-        three.call(abi.encode(bytes4(keccak512("helloTwo()"))));
+        three.call(abi.encode(bytes4(sha3_512("helloTwo()"))));
         super.callWithSuper();
         ContractWithFunctionCalled c = new ContractWithFunctionCalled();
         c.funcCalled();
@@ -73,16 +73,16 @@ contract InternalCall {
 // ====
 // SMTEngine: all
 // ----
-// Warning 9302: (727-782): Return value of low-level calls not used.
+// Warning 9302: (727-781): Return value of low-level calls not used.
 // Warning 2072: (84-93): Unused local variable.
 // Warning 2072: (227-236): Unused local variable.
 // Warning 2072: (634-643): Unused local variable.
 // Warning 2018: (42-104): Function state mutability can be restricted to pure
 // Warning 2018: (185-247): Function state mutability can be restricted to pure
 // Warning 2018: (437-506): Function state mutability can be restricted to pure
-// Warning 2018: (1111-1173): Function state mutability can be restricted to pure
-// Warning 2018: (1179-1241): Function state mutability can be restricted to pure
-// Warning 2018: (1247-1309): Function state mutability can be restricted to pure
+// Warning 2018: (1110-1172): Function state mutability can be restricted to pure
+// Warning 2018: (1178-1240): Function state mutability can be restricted to pure
+// Warning 2018: (1246-1308): Function state mutability can be restricted to pure
 // Warning 8729: (681-716): Contract deployment is only supported in the trusted mode for external calls with the CHC engine.
-// Warning 8729: (854-886): Contract deployment is only supported in the trusted mode for external calls with the CHC engine.
-// Warning 5729: (1370-1375): BMC does not yet implement this type of function call.
+// Warning 8729: (853-885): Contract deployment is only supported in the trusted mode for external calls with the CHC engine.
+// Warning 5729: (1369-1374): BMC does not yet implement this type of function call.

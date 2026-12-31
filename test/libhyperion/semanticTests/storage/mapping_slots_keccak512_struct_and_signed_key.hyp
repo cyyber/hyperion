@@ -1,6 +1,6 @@
 // A struct value starts at the slot of its key and takes the slots after it. A negative key is
-// sign-extended to the 64 bytes that are hashed. The expected slots were computed with go-qrl's
-// crypto.Keccak512.
+// sign-extended to the 64 bytes that are hashed. The expected slots were computed with Python's
+// hashlib.sha3_512.
 contract C {
     struct S { uint a; uint b; }
     mapping(uint => S) m;      // slot 0
@@ -19,7 +19,7 @@ contract C {
 }
 // ----
 // set() ->
-// load(uint512): 0xc67812dff1bb39fc765d0ee1f68d3986b97733897397095ac1509e43b99e9b6e97dcfdb3033dd05fe2c4022d695be0324be7f6c89c40610e3d678a43872c6b88 -> 0x11
-// load(uint512): 0xc67812dff1bb39fc765d0ee1f68d3986b97733897397095ac1509e43b99e9b6e97dcfdb3033dd05fe2c4022d695be0324be7f6c89c40610e3d678a43872c6b89 -> 0x12
-// load(uint512): 0x71d136b88923137a844b0e18d3fc6e5ac3b7142f07d00e598546667cd5065cd4b0c8efb4fdae3397fc32e0b374bf3254ae91a404834c551f8eaa9063b431c64f -> 0x21
+// load(uint512): 0xec38bc3ecd47826597280ba93632c3f0d118279e76f8d5f06179b0f7cc60f188515f441e11f95acefa3e0ef7e72fa7bf7736d0d1c2557e08088dbf0a34daca44 -> 0x11
+// load(uint512): 0xec38bc3ecd47826597280ba93632c3f0d118279e76f8d5f06179b0f7cc60f188515f441e11f95acefa3e0ef7e72fa7bf7736d0d1c2557e08088dbf0a34daca45 -> 0x12
+// load(uint512): 0x4e2cefa141e65a38ad52c83944717788b7b31a6f384fe6c274d4f8282c99cf0a976bdb308afaf7ef9d1dafa5e7832ce51997f1836dbfc19be09335d6415c3957 -> 0x21
 // get() -> 0x11, 0x12, 0x21

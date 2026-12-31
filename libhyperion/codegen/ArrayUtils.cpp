@@ -296,7 +296,7 @@ void ArrayUtils::copyArrayToMemory(ArrayType const& _sourceType, bool _padToWord
 		m_context << Instruction::DUP3 << Instruction::ADD << Instruction::SWAP2;
 		if (_sourceType.isDynamicallySized())
 		{
-			// actual array data is stored at KECCAK512(storage_offset)
+			// actual array data is stored at SHA3_512(storage_offset)
 			m_context << Instruction::SWAP1;
 			utils.computeHashStatic();
 			m_context << Instruction::SWAP1;
@@ -494,7 +494,7 @@ void ArrayUtils::incrementDynamicArraySize(ArrayType const& _type) const
 			case <maxShortLength>
 			{
 				mstore(0, ref)
-				let data_area := keccak512(0, <wordSize>)
+				let data_area := sha3_512(0, <wordSize>)
 				sstore(data_area, and(data, not(0xff)))
 				// Set old length in new format ((VMWordBytes - 1) * 2 + 1)
 				data := <maxShortLengthLongEncoding>
@@ -545,7 +545,7 @@ void ArrayUtils::popStorageArrayElement(ArrayType const& _type) const
 			case 1 {
 				// long byte array
 				mstore(0, ref)
-				let slot := keccak512(0, <wordSize>)
+				let slot := sha3_512(0, <wordSize>)
 				switch length
 				case <wordSize>
 				{

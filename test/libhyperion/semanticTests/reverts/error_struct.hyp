@@ -11,5 +11,5 @@ contract C {
 	}
 }
 // ----
-// f() -> FAILURE, hex"8f76dc2f"
+// f() -> FAILURE, hex"a1434898"
 // g(uint512): 7 -> 7

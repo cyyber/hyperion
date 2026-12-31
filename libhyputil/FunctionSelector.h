@@ -27,23 +27,29 @@ namespace hyperion::util
 {
 
 /// @returns the ABI selector for a given function or error signature, as a FixedHash h32.
-/// It is the first four bytes of the Keccak-512 hash of the signature.
+/// It is the first four bytes of the SHA3-512 hash of the signature.
 inline FixedHash<4> selectorFromSignatureH32(std::string const& _signature)
 {
-	return FixedHash<4>(util::keccak512(_signature), FixedHash<4>::AlignLeft);
+	return FixedHash<4>(util::sha3_512(_signature), FixedHash<4>::AlignLeft);
 }
 
 /// @returns the hash that identifies an event with the given signature, which is the first topic of
-/// a non-anonymous event. It is the whole Keccak-512 hash of the signature and fills a topic.
+/// a non-anonymous event. It is the whole SHA3-512 hash of the signature and fills a topic.
 inline h512 eventSelectorFromSignature(std::string const& _signature)
 {
-	return util::keccak512(_signature);
+	return util::sha3_512(_signature);
 }
 
 /// @returns the ABI selector for a given function signature, as a 32 bit number.
 inline uint32_t selectorFromSignatureU32(std::string const& _signature)
 {
 	return uint32_t(FixedHash<4>::Arith(selectorFromSignatureH32(_signature)));
+}
+
+/// ABI errors reserve both endpoints of the 32-bit selector range.
+constexpr bool isReservedErrorSelector(uint32_t _selector)
+{
+	return _selector == 0 || _selector == 0xffffffffu;
 }
 
 /// @returns the ABI selector for a given function signature, as a u256 (left aligned) number.

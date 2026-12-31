@@ -108,8 +108,8 @@ public:
 	std::map<YulString, AssignedValue> const& allValues() const { return m_state.value; }
 	std::optional<YulString> storageValue(YulString _key) const;
 	std::optional<YulString> memoryValue(YulString _key) const;
-	/// @returns the variable that holds the result of the hash function @a _function, keccak256 or
-	/// keccak512, on the memory range given by the two variables, if known.
+	/// @returns the variable that holds the result of the hash function @a _function, keccak256,
+	/// keccak512 or sha3_512, on the memory range given by the two variables, if known.
 	std::optional<YulString> keccakValue(YulString _function, YulString _start, YulString _length) const;
 
 protected:
@@ -160,10 +160,10 @@ protected:
 		Expression const& _expression
 	) const;
 
-	/// @returns true if @a _name is a hash function of the dialect, keccak256 or keccak512.
+	/// @returns true if @a _name is a hash function of the dialect, keccak256, keccak512 or sha3_512.
 	bool isHashFunction(YulString _name) const;
 
-	/// Checks if the expression is keccak256(s, l) or keccak512(s, l)
+	/// Checks if the expression is keccak256(s, l), keccak512(s, l) or sha3_512(s, l)
 	/// where s and l are variables and returns the function and these variables in that case.
 	std::optional<std::tuple<YulString, YulString, YulString>> isKeccak(Expression const& _expression) const;
 
@@ -177,8 +177,8 @@ private:
 	{
 		std::unordered_map<YulString, YulString> storage;
 		std::unordered_map<YulString, YulString> memory;
-		/// If keccak[f, s, l] = y then y := f(s, l) occurs in the code, where f is keccak256 or
-		/// keccak512.
+		/// If keccak[f, s, l] = y then y := f(s, l) occurs in the code, where f is keccak256,
+		/// keccak512 or sha3_512.
 		std::map<std::tuple<YulString, YulString, YulString>, YulString> keccak;
 	};
 	struct State

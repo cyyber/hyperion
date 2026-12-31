@@ -388,6 +388,9 @@ BOOST_AUTO_TEST_CASE(keccak512_gas)
 	checkGas(hashGas(Instruction::KECCAK512, u256(0), u256(0x41), 0x100), 60 + 2 * 12);
 	// The slot of a mapping value is the hash of two words.
 	checkGas(hashGas(Instruction::KECCAK512, u256(0), u256(0x80), 0x100), 60 + 2 * 12);
+	checkGas(hashGas(Instruction::SHA3_512, u256(0), u256(0), 0x100), 60);
+	checkGas(hashGas(Instruction::SHA3_512, u256(0), u256(0x80), 0x100), 60 + 2 * 12);
+	checkGas(hashGas(Instruction::SHA3_512, u256(0), u256(0x80), 0), 60 + 2 * 12 + 6);
 	checkGas(hashGas(Instruction::KECCAK256, u256(0), u256(0x80), 0x100), 30 + 2 * 6);
 	// Two words of new memory.
 	checkGas(hashGas(Instruction::KECCAK512, u256(0), u256(0x80), 0), 60 + 2 * 12 + 6);

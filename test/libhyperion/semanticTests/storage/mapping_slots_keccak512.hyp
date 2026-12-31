@@ -1,7 +1,7 @@
-// The value of the key k of a mapping at slot p is at keccak512(h(k) . p), where p and a key of a
+// The value of the key k of a mapping at slot p is at sha3_512(h(k) . p), where p and a key of a
 // value type are 64-byte words, and a string key is its bytes. The hash is the slot, all 64 bytes
-// of it, also as the p of a nested mapping. The expected slots were computed with go-qrl's
-// crypto.Keccak512.
+// of it, also as the p of a nested mapping. The expected slots were computed with Python's
+// hashlib.sha3_512.
 contract C {
     mapping(uint => uint) m;                       // slot 0
     mapping(uint => mapping(uint => uint)) n;      // slot 1
@@ -22,29 +22,29 @@ contract C {
         assembly {
             mstore(0, 5)
             mstore(0x40, 0)
-            a := keccak512(0, 0x80)
+            a := sha3_512(0, 0x80)
 
             mstore(0, 4)
             mstore(0x40, 1)
-            mstore(0x40, keccak512(0, 0x80))
+            mstore(0x40, sha3_512(0, 0x80))
             mstore(0, 9)
-            b := keccak512(0, 0x80)
+            b := sha3_512(0, 0x80)
 
             mstore(0, "abc")
             mstore(3, 2)
-            c := keccak512(0, 0x43)
+            c := sha3_512(0, 0x43)
 
             mstore(0, "abc")
             mstore(3, 3)
-            mstore(0x40, keccak512(0, 0x43))
+            mstore(0x40, sha3_512(0, 0x43))
             mstore(0, 7)
-            d := keccak512(0, 0x80)
+            d := sha3_512(0, 0x80)
         }
     }
     // Nothing is at the slot of the low 256 bits of the hash, nor at the Keccak-256 slot of a
     // compiler for a chain with 256-bit storage keys.
     function oldSlotsAreEmpty() public view returns (uint a, uint b) {
-        uint slot = uint256(uint512(0xa571f9efb6de199d20facdc5021c2d81122647457eaff23e0fe883c86622a01c8dabc55f0e9184e84b5f3d312a064120bb049629d9361a57e31f2c20a4cc8c19));
+        uint slot = uint256(uint512(0xf43ba8acef2e8412b908df7ebbd893613fd56e5b51a1cb11a752ea28f408b96c0ed41dc090a29196003deb426bb5a0dd5b3427146f9012addf832994979f76a6));
         uint old = uint256(keccak256(abi.encode(uint(5), uint(0))));
         assembly {
             a := sload(slot)
@@ -57,11 +57,11 @@ contract C {
 // gas irOptimized: 110192
 // gas legacy: 110832
 // gas legacyOptimized: 110275
-// load(uint512): 0xa571f9efb6de199d20facdc5021c2d81122647457eaff23e0fe883c86622a01c8dabc55f0e9184e84b5f3d312a064120bb049629d9361a57e31f2c20a4cc8c19 -> 0x11
-// load(uint512): 0xab1a97444279cbb86a2dc81bc95d207ffa9744bfd6f1796f21733230a4ab925ea7f79ec1d84ee55179679eabd9ee6639a6fd9105944f58f2623911df69047246 -> 0x22
-// load(uint512): 0xc3c9c2e2745fb305b037938cb7c87834118f417a803c75751a5d540f05e23e3863bca2cd542e31d357a8476f14f53b0e5d39f7229f2c64f96ebcfb3d418aee8b -> 0x33
-// load(uint512): 0xf62c728bd3797d1246816a6e580eb471b96dee303aec18c1c0b3071c43885686bc43205f4836613bf167cb725258f054e5ccbf3964476a1189c6aef36686f55a -> 0x44
-// slots() -> 0xa571f9efb6de199d20facdc5021c2d81122647457eaff23e0fe883c86622a01c8dabc55f0e9184e84b5f3d312a064120bb049629d9361a57e31f2c20a4cc8c19, 0xab1a97444279cbb86a2dc81bc95d207ffa9744bfd6f1796f21733230a4ab925ea7f79ec1d84ee55179679eabd9ee6639a6fd9105944f58f2623911df69047246, 0xc3c9c2e2745fb305b037938cb7c87834118f417a803c75751a5d540f05e23e3863bca2cd542e31d357a8476f14f53b0e5d39f7229f2c64f96ebcfb3d418aee8b, 0xf62c728bd3797d1246816a6e580eb471b96dee303aec18c1c0b3071c43885686bc43205f4836613bf167cb725258f054e5ccbf3964476a1189c6aef36686f55a
+// load(uint512): 0xf43ba8acef2e8412b908df7ebbd893613fd56e5b51a1cb11a752ea28f408b96c0ed41dc090a29196003deb426bb5a0dd5b3427146f9012addf832994979f76a6 -> 0x11
+// load(uint512): 0x74785da1ccb7107013307106ba45a48336fca89a2cc73f930b5752a268724f8c0d5e0d6b41e366cbd4ebf4f28999c808536f163a231e12f312d7afbc4ad2bee9 -> 0x22
+// load(uint512): 0x4aad6ae3ce2a7e2b39c321387a978ffab0522d3c2a2853bb1c13b6e27f4e2cdfe0403c22f08d5491d9643eaa0b251e8b98546ba28d46ebaea87222325284bffd -> 0x33
+// load(uint512): 0xe16c9d27979799ea0400a276ff57bd8d96c641d54472a3c4fd9eae55b6bda932d7ec2e072a402497fe9c1843a56b96c8365b54ab235231ddbfb7c678bdb73303 -> 0x44
+// slots() -> 0xf43ba8acef2e8412b908df7ebbd893613fd56e5b51a1cb11a752ea28f408b96c0ed41dc090a29196003deb426bb5a0dd5b3427146f9012addf832994979f76a6, 0x74785da1ccb7107013307106ba45a48336fca89a2cc73f930b5752a268724f8c0d5e0d6b41e366cbd4ebf4f28999c808536f163a231e12f312d7afbc4ad2bee9, 0x4aad6ae3ce2a7e2b39c321387a978ffab0522d3c2a2853bb1c13b6e27f4e2cdfe0403c22f08d5491d9643eaa0b251e8b98546ba28d46ebaea87222325284bffd, 0xe16c9d27979799ea0400a276ff57bd8d96c641d54472a3c4fd9eae55b6bda932d7ec2e072a402497fe9c1843a56b96c8365b54ab235231ddbfb7c678bdb73303
 // oldSlotsAreEmpty() -> 0, 0
 // load(uint512): 0 -> 0
 // load(uint512): 1 -> 0

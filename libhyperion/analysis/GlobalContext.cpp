@@ -46,6 +46,7 @@ int magicVariableToID(std::string const& _name)
 	else if (_name == "gasleft") return -7;
 	else if (_name == "keccak256") return -8;
 	else if (_name == "keccak512") return -32;
+	else if (_name == "sha3_512") return -34;
 	else if (_name == "mldsa87verify") return -30;
 	else if (_name == "msg") return -15;
 	else if (_name == "mulmod") return -16;
@@ -79,6 +80,7 @@ inline std::vector<std::shared_ptr<MagicVariableDeclaration const>> constructMag
 		magicVarDecl("gasleft", TypeProvider::function(strings(), strings{"uint256"}, FunctionType::Kind::GasLeft, StateMutability::View)),
 		magicVarDecl("keccak256", TypeProvider::function(strings{"bytes memory"}, strings{"bytes32"}, FunctionType::Kind::KECCAK256, StateMutability::Pure)),
 		magicVarDecl("keccak512", TypeProvider::function(strings{"bytes memory"}, strings{"bytes64"}, FunctionType::Kind::KECCAK512, StateMutability::Pure)),
+		magicVarDecl("sha3_512", TypeProvider::function(strings{"bytes memory"}, strings{"bytes64"}, FunctionType::Kind::SHA3_512, StateMutability::Pure)),
 		magicVarDecl("mldsa87verify", TypeProvider::function(strings{"bytes64", "bytes memory", "bytes memory", "bytes memory"}, strings{"bool"}, FunctionType::Kind::MLDSA87Verify, StateMutability::Pure)),
 		magicVarDecl("msg", TypeProvider::magic(MagicType::Kind::Message)),
 		magicVarDecl("mulmod", TypeProvider::function(strings{"uint", "uint", "uint"}, strings{"uint"}, FunctionType::Kind::MulMod, StateMutability::Pure)),

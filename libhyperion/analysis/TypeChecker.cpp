@@ -60,10 +60,10 @@ using namespace hyperion::frontend;
 namespace
 {
 
-/// @returns true if @a _expression is a call of ``keccak256``, also inside parentheses and
+/// @returns true if @a _expression is a call of ``keccak256`` or ``keccak512``, also inside parentheses and
 /// conversions to fixed-size bytes types of four bytes or more, as in ``bytes32(keccak256(...))``.
 /// A narrower type, as in ``bytes2(keccak256(...))``, does not keep the first four bytes of the hash.
-bool isKeccak256Hash(Expression const& _expression)
+bool isLegacyKeccakHash(Expression const& _expression)
 {
 	Expression const* expression = &_expression;
 	while (true)
@@ -80,7 +80,10 @@ bool isKeccak256Hash(Expression const& _expression)
 			if (*call->annotation().kind != FunctionCallKind::TypeConversion)
 			{
 				auto const* functionType = dynamic_cast<FunctionType const*>(call->expression().annotation().type);
-				return functionType && functionType->kind() == FunctionType::Kind::KECCAK256;
+				return functionType && (
+					functionType->kind() == FunctionType::Kind::KECCAK256 ||
+					functionType->kind() == FunctionType::Kind::KECCAK512
+				);
 			}
 			if (
 				call->arguments().size() != 1 ||
@@ -1971,15 +1974,15 @@ Type const* TypeChecker::typeCheckTypeConversionAndRetrieveReturnType(
 		BoolResult result = argType->isExplicitlyConvertibleTo(*resultType);
 		if (result)
 		{
-			// A selector is the first four bytes of the Keccak-512 hash of a signature. The
-			// expression computes what was the selector with Keccak-256, which no function has.
-			if (*resultType == *TypeProvider::fixedBytes(4) && isKeccak256Hash(*arguments.front()))
+			// A selector is the first four bytes of the SHA3-512 hash of a signature. The
+			// legacy Keccak functions use a different suffix.
+			if (*resultType == *TypeProvider::fixedBytes(4) && isLegacyKeccakHash(*arguments.front()))
 				m_errorReporter.warning(
 					9312_error,
 					_functionCall.location(),
-					"This expression takes the first four bytes of a Keccak-256 hash. "
-					"The selector of a function or an error is the first four bytes of the Keccak-512 hash of its signature. "
-					"If a selector is meant, use \"keccak512\" or the member \"selector\"."
+					"This expression takes the first four bytes of a legacy Keccak hash. "
+					"The selector of a function or an error is the first four bytes of the SHA3-512 hash of its signature. "
+					"If a selector is meant, use \"sha3_512\" or the member \"selector\"."
 				);
 			if (auto argArrayType = dynamic_cast<ArrayType const*>(argType))
 			{
@@ -2571,6 +2574,7 @@ void TypeChecker::typeCheckFunctionGeneralChecks(
 			else if (
 				_functionType->kind() == FunctionType::Kind::KECCAK256 ||
 				_functionType->kind() == FunctionType::Kind::KECCAK512 ||
+				_functionType->kind() == FunctionType::Kind::SHA3_512 ||
 				_functionType->kind() == FunctionType::Kind::SHA256 ||
 				_functionType->kind() == FunctionType::Kind::SHAKE256 ||
 				_functionType->kind() == FunctionType::Kind::SHA512
@@ -2696,6 +2700,7 @@ void TypeChecker::typeCheckFunctionGeneralChecks(
 				else if (
 					_functionType->kind() == FunctionType::Kind::KECCAK256 ||
 					_functionType->kind() == FunctionType::Kind::KECCAK512 ||
+					_functionType->kind() == FunctionType::Kind::SHA3_512 ||
 					_functionType->kind() == FunctionType::Kind::SHA256 ||
 					_functionType->kind() == FunctionType::Kind::SHAKE256 ||
 					_functionType->kind() == FunctionType::Kind::SHA512

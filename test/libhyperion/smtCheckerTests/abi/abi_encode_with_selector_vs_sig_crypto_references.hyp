@@ -1,8 +1,8 @@
 contract C {
 	function f(string memory sig, uint x, uint[] memory a) public pure {
 		bytes memory b1 = abi.encodeWithSignature(sig, x, a);
-		bytes memory b2 = abi.encodeWithSelector(bytes4(keccak512(bytes(sig))), x, a);
-		// should hold but we do not evaluate keccak512 in an interpreted way
+		bytes memory b2 = abi.encodeWithSelector(bytes4(sha3_512(bytes(sig))), x, a);
+		// should hold but we do not evaluate sha3_512 in an interpreted way
 		//assert(b1.length == b2.length);
 		assert(b1.length != b2.length); // should fail
 	}
@@ -13,8 +13,8 @@ function refs() pure { xmssverify; shake256; mldsa87verify; }
 // SMTTargets: assert
 // SMTIgnoreOS: macos
 // ----
-// Warning 6133: (405-415): Statement has no effect.
-// Warning 6133: (417-425): Statement has no effect.
-// Warning 6133: (427-440): Statement has no effect.
-// Warning 6328: (330-360): CHC: Assertion violation might happen here.
-// Warning 7812: (330-360): BMC: Assertion violation might happen here.
+// Warning 6133: (403-413): Statement has no effect.
+// Warning 6133: (415-423): Statement has no effect.
+// Warning 6133: (425-438): Statement has no effect.
+// Warning 6328: (328-358): CHC: Assertion violation might happen here.
+// Warning 7812: (328-358): BMC: Assertion violation might happen here.

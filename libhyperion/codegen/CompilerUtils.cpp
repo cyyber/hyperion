@@ -1131,7 +1131,7 @@ unsigned CompilerUtils::sizeOnStack(std::vector<Type const*> const& _variableTyp
 void CompilerUtils::computeHashStatic()
 {
 	storeInMemory(0);
-	m_context << u256(VMWordBytes) << u256(0) << Instruction::KECCAK512;
+	m_context << u256(VMWordBytes) << u256(0) << Instruction::SHA3_512;
 }
 
 void CompilerUtils::copyContractCodeToMemory(ContractDefinition const& contract, bool _creation)

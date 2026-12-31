@@ -99,6 +99,40 @@ BOOST_AUTO_TEST_CASE(shake128_vectors)
 	BOOST_CHECK(shake128("", 0).empty());
 }
 
+BOOST_AUTO_TEST_CASE(sha3_512_vectors)
+{
+	// SHA3-512 reference vectors generated with hashlib at the 72-byte rate boundary.
+	std::vector<std::pair<size_t, h512>> const cases{
+		{0, h512(
+			"a69f73cca23a9ac5c8b567dc185a756e97c982164fe25859e0d1dcc1475c80a6"
+			"15b2123af1f5f94c11e3e9402c3ac558f500199d95b6d3e301758586281dcd26"
+		)},
+		{3, h512(
+			"f6518719cabaf6268c008ecca3f39c166720d252b9b5053a8b37a7f40465222f"
+			"d8485e122e27eb387894f52b913d7aa0a3b615fbd62fff573dbdf3ba381c7ef2"
+		)},
+		{71, h512(
+			"070faf98d2a8fddf8ed886408744dc06456096c2e045f26f3c7b010530e6bbb3"
+			"db535a54d636856f4e0e1e982461cb9a7e8e57ff8895cff1619af9f0e486e28c"
+		)},
+		{72, h512(
+			"a8ae722a78e10cbbc413886c02eb5b369a03f6560084aff566bd597bb7ad8c1c"
+			"cd86e81296852359bf2faddb5153c0a7445722987875e74287adac21adebe952"
+		)},
+		{73, h512(
+			"23e6a8815f8201dbbf6a5463be8dcadb1acea9df5f8998954e59ac9565cf6d29"
+			"b17aa27a5e8b0fc06343db6122d6e544d27583ddc78504d08203217e7e65b6bd"
+		)},
+		{145, h512(
+			"84a7b171615f4f0024b772defd5ea21a536bb1e52306fa7ad412c532ac919f6b"
+			"645e412aa7f5d979808c8ae03ca7d159363dcdb179c9b03f908e3b3526cbf4de"
+		)},
+	};
+	for (auto const& [length, expected]: cases)
+		BOOST_TEST_CONTEXT("input length " << length)
+			BOOST_CHECK_EQUAL(sha3_512(bytes(length, 'a')), expected);
+}
+
 BOOST_AUTO_TEST_CASE(keccak512_vectors)
 {
 	// Legacy Keccak-512 vectors from go-qrl, including both sides of its 72-byte rate boundary.

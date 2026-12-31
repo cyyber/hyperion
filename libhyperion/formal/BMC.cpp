@@ -641,6 +641,7 @@ void BMC::endVisit(FunctionCall const& _funCall)
 	}
 	case FunctionType::Kind::KECCAK256:
 	case FunctionType::Kind::KECCAK512:
+	case FunctionType::Kind::SHA3_512:
 	case FunctionType::Kind::DepositRoot:
 	case FunctionType::Kind::SHA256:
 	case FunctionType::Kind::XMSSVerify:

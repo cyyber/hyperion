@@ -171,7 +171,7 @@ void ExpressionCompiler::appendStateVariableAccessor(VariableDeclaration const& 
 					let post_data_ptr := add(key_ptr, add(key_len, <wordSize>))
 					let orig_data := mload(post_data_ptr)
 					mstore(post_data_ptr, slot_pos)
-					let hash := keccak512(add(key_ptr, <wordSize>), add(key_len, <wordSize>))
+					let hash := sha3_512(add(key_ptr, <wordSize>), add(key_len, <wordSize>))
 					mstore(post_data_ptr, orig_data)
 					slot_pos := hash
 				})")
@@ -191,7 +191,7 @@ void ExpressionCompiler::appendStateVariableAccessor(VariableDeclaration const& 
 				utils().copyToStackTop(static_cast<unsigned>(paramTypes.size() - i), 1);
 				utils().storeInMemory(0, *paramTypes[i]);
 				m_context << u256(2 * VMWordBytes) << u256(0);
-				m_context << Instruction::KECCAK512;
+				m_context << Instruction::SHA3_512;
 			}
 
 			// push offset
@@ -900,21 +900,25 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 		}
 		case FunctionType::Kind::KECCAK256:
 		case FunctionType::Kind::KECCAK512:
+		case FunctionType::Kind::SHA3_512:
 		{
 			hypAssert(arguments.size() == 1, "");
 			hypAssert(!function.padArguments(), "");
 			// The keccak256 result is a bytes32 and must be left-aligned in the VM word, where KECCAK256
-			// leaves it in the low 256 bits. The keccak512 result is a bytes64, and fills the word as
-			// KECCAK512 leaves it.
-			bool const fillsWord = function.kind() == FunctionType::Kind::KECCAK512;
-			Instruction const hashInstruction = fillsWord ? Instruction::KECCAK512 : Instruction::KECCAK256;
+			// leaves it in the low 256 bits. The 512-bit hashes fill the word.
+			bool const sha3 = function.kind() == FunctionType::Kind::SHA3_512;
+			bool const fillsWord = function.kind() != FunctionType::Kind::KECCAK256;
+			Instruction const hashInstruction = sha3 ? Instruction::SHA3_512 :
+				fillsWord ? Instruction::KECCAK512 : Instruction::KECCAK256;
 			Type const* argType = arguments.front()->annotation().type;
 			hypAssert(argType, "");
 			arguments.front()->accept(*this);
 			if (auto const* stringLiteral = dynamic_cast<StringLiteralType const*>(argType))
 			{
 				// Optimization: Compute the hash of string literals at compile-time.
-				if (fillsWord)
+				if (sha3)
+					m_context << u512(h512::Arith(sha3_512(stringLiteral->value())));
+				else if (fillsWord)
 					m_context << u512(h512::Arith(keccak512(asBytes(stringLiteral->value()))));
 				else
 					m_context << (u512(h256::Arith(keccak256(stringLiteral->value()))) << (VMWordBits - 256));
@@ -960,8 +964,8 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 							{referenceType}
 						);
 						utils().toSizeAfterFreeMemoryPointer();
-						// The topic is the Keccak-512 hash of the encoding, which fills the topic.
-						m_context << Instruction::KECCAK512;
+						// The topic is the SHA3-512 hash of the encoding, which fills the topic.
+						m_context << Instruction::SHA3_512;
 					}
 					else
 					{
@@ -984,7 +988,7 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 								{paramTypes[arg - 1]}
 							);
 							utils().toSizeAfterFreeMemoryPointer();
-							m_context << Instruction::KECCAK512;
+							m_context << Instruction::SHA3_512;
 						}
 						else
 							utils().convertType(
@@ -996,7 +1000,7 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 				}
 			if (!event.isAnonymous())
 			{
-				// The first topic is the Keccak-512 hash of the event signature, which fills the topic.
+				// The first topic is the SHA3-512 hash of the event signature, which fills the topic.
 				m_context << u512(h512::Arith(eventSelectorFromSignature(function.externalSignature())));
 				++numIndexed;
 			}
@@ -1068,7 +1072,7 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 		case FunctionType::Kind::BlockHash:
 		{
 			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
-			// BLOCKHASH pushes a Keccak-512 hash, which fills the word as the bytes64 result does.
+			// BLOCKHASH pushes a SHA3-512 hash, which fills the word as the bytes64 result does.
 			m_context << Instruction::BLOCKHASH;
 			break;
 		}
@@ -1517,9 +1521,9 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 						// stack: <memory pointer> <signature> <free mem ptr>
 						utils().packedEncode(TypePointers{selectorType}, TypePointers());
 						utils().toSizeAfterFreeMemoryPointer();
-						// The selector is the first four bytes of the Keccak-512 hash of the signature.
+						// The selector is the first four bytes of the SHA3-512 hash of the signature.
 						// The hash fills the word, so the conversion to bytes4 keeps exactly those bytes.
-						m_context << Instruction::KECCAK512;
+						m_context << Instruction::SHA3_512;
 						// stack: <memory pointer> <hash>
 
 						dataOnStack = TypeProvider::fixedBytes(64);
@@ -1805,7 +1809,7 @@ bool ExpressionCompiler::visit(MemberAccess const& _memberAccess)
 			utils().popStackElement(*functionType);
 
 			if (functionType->kind() == FunctionType::Kind::Event)
-				// The event selector is a bytes64, the Keccak-512 hash of the signature.
+				// The event selector is a bytes64, the SHA3-512 hash of the signature.
 				m_context << u512(h512::Arith(util::eventSelectorFromSignature(functionType->externalSignature())));
 			else
 			{
@@ -1957,7 +1961,7 @@ bool ExpressionCompiler::visit(MemberAccess const& _memberAccess)
 				*TypeProvider::address(),
 				true
 			);
-			// EXTCODEHASH pushes a Keccak-512 hash, which fills the word as the bytes64 result does.
+			// EXTCODEHASH pushes a SHA3-512 hash, which fills the word as the bytes64 result does.
 			m_context << Instruction::EXTCODEHASH;
 		}
 		else if ((std::set<std::string>{"send", "transfer"}).count(member))
@@ -2289,8 +2293,8 @@ bool ExpressionCompiler::visit(IndexAccess const& _indexAccess)
 				utils().storeInMemoryDynamic(*TypeProvider::uint(VMWordBits));
 				m_context << u256(0);
 			}
-			// The slot of the value is the Keccak-512 hash of the key and of the slot of the mapping.
-			m_context << Instruction::KECCAK512;
+			// The slot of the value is the SHA3-512 hash of the key and of the slot of the mapping.
+			m_context << Instruction::SHA3_512;
 			m_context << u256(0);
 			setLValueToStorageItem(_indexAccess);
 			break;

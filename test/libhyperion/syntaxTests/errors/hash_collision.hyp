@@ -1,6 +1,7 @@
+// ABI pair from the go-qrl four-byte selector table.
 contract test {
-    error bpes();
-    error dfus();
+    error last_offer_id();
+    error membersNumber();
 }
 // ----
-// TypeError 4883: (44-48): Error signature hash collision for dfus()
+// TypeError 4883: (107-120): Error signature hash collision for membersNumber()

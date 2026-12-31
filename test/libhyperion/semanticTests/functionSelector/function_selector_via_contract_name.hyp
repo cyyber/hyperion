@@ -16,5 +16,5 @@ contract C {
     }
 }
 // ----
-// test1() -> left(0x683a9e97), left(0x2158ebb2), left(0x683a9e97), left(0x2158ebb2)
-// test2() -> left(0x683a9e97), left(0x2158ebb2), left(0x683a9e97), left(0x2158ebb2)
+// test1() -> left(0x5e808792), left(0x58d51f2e), left(0x5e808792), left(0x58d51f2e)
+// test2() -> left(0x5e808792), left(0x58d51f2e), left(0x5e808792), left(0x58d51f2e)

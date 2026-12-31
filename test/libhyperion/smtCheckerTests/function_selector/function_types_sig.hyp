@@ -15,10 +15,10 @@ contract C {
     }
 
     function check() public view {
-        assert(f() == 0x683a9e97);
-        assert(g() == 0x683a9e97);
-        assert(i() == 0x39056219);
-        assert(i() == 0x683a9e97);
+        assert(f() == 0x5e808792);
+        assert(g() == 0x5e808792);
+        assert(i() == 0x249163a8);
+        assert(i() == 0x5e808792);
     }
 }
 // ====

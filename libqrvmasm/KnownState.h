@@ -170,8 +170,8 @@ private:
 	StoreOperation storeInMemory(Id _slot, Id _value, langutil::SourceLocation const& _location);
 	/// Retrieves the current value at the given slot in memory or creates a new special mload class.
 	Id loadFromMemory(Id _slot, langutil::SourceLocation const& _location);
-	/// Finds or creates a new expression that applies the hash function of @a _instruction, KECCAK256
-	/// or KECCAK512, to the contents in memory.
+	/// Finds or creates a new expression that applies the hash function of @a _instruction, KECCAK256,
+	/// KECCAK512 or SHA3_512, to the contents in memory.
 	Id applyKeccak(Instruction _instruction, Id _start, Id _length, langutil::SourceLocation const& _location);
 
 	/// @returns a new or already used Id representing the given set of tags.
@@ -188,8 +188,8 @@ private:
 	/// Knowledge about memory content. Keys are memory addresses, note that the values overlap
 	/// and are not contained here if they are not completely known.
 	std::map<Id, Id> m_memoryContent;
-	/// Keeps record of all Keccak-256 and Keccak-512 hashes that are computed. The first parameter
-	/// in the std::tuple is the instruction, KECCAK256 or KECCAK512, the second parameter corresponds
+	/// Keeps record of all Keccak-256, Keccak-512 and SHA3-512 hashes that are computed. The first parameter
+	/// in the std::tuple is the instruction, KECCAK256, KECCAK512 or SHA3_512, the second parameter corresponds
 	/// to memory content and the third parameter corresponds to the length that is accessed.
 	std::map<std::tuple<Instruction, std::vector<Id>, unsigned>, Id> m_knownKeccakHashes;
 	/// Structure containing the classes of equivalent expressions.

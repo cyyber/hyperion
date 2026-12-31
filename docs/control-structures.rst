@@ -256,11 +256,11 @@ the given salt value, the (creation) bytecode of the created contract and the co
 arguments.
 
 QRL derives the full 64-byte address as
-``Keccak-512("QRL-ADDR-v1" || 0xff || creator64 || salt64 || Keccak-512(initcode))``,
+``SHA3-512("QRL-ADDR-v1" || 0xff || creator64 || salt64 || SHA3-512(initcode))``,
 where ``initcode`` includes the ABI-encoded constructor arguments. These are legacy
 Keccak hashes, and the domain prefix is the ASCII string without a terminating zero byte.
 The salt occupies all 64 bytes. For ordinary CREATE, the address is
-``Keccak-512("QRL-ADDR-v1" || RLP([creator64, nonce]))`` using the creator's nonce
+``SHA3-512("QRL-ADDR-v1" || RLP([creator64, nonce]))`` using the creator's nonce
 before it is incremented.
 
 For CREATE2, the counter ("nonce") is not part of the address derivation. This allows for more flexibility
@@ -272,7 +272,7 @@ contract creates other contracts in the meantime.
 The main use-case here is contracts that act as judges for off-chain interactions,
 which only need to be created if there is a dispute.
 
-A contract can compute the predicted address itself with the ``keccak512`` builtin,
+A contract can compute the predicted address itself with the ``sha3_512`` builtin,
 as the following example does. Off-chain, go-qrl's ``crypto.CreateAddress2`` gives
 the same address. The ``keccak256`` builtin returns a 32-byte digest and has no part
 in the derivation.
@@ -293,12 +293,12 @@ in the derivation.
             // This complicated expression just tells you how the address
             // can be pre-computed. It is just there for illustration.
             // You actually only need ``new D{salt: salt}(arg)``.
-            address predictedAddress = address(keccak512(abi.encodePacked(
+            address predictedAddress = address(sha3_512(abi.encodePacked(
                 "QRL-ADDR-v1",
                 bytes1(0xff),
                 address(this),
                 salt,
-                keccak512(abi.encodePacked(
+                sha3_512(abi.encodePacked(
                     type(D).creationCode,
                     abi.encode(arg)
                 ))
@@ -619,12 +619,12 @@ if the condition is not met.
 The ``assert`` function creates an error of type ``Panic(uint512)``.
 The same error is created by the compiler in certain situations as listed below.
 
-Its ABI payload is the four-byte selector ``0x137f82bd`` followed by a 64-byte
-unsigned error code. The selector is the first four bytes of the Keccak-512 hash
+Its ABI payload is the four-byte selector ``0x7a08076c`` followed by a 64-byte
+unsigned error code. The selector is the first four bytes of the SHA3-512 hash
 of ``Panic(uint512)``. Contracts compiled by earlier versions use selectors that
 were derived with Keccak-256, with the same payload length: ``0xdf75fb3b`` for
 ``Panic(uint512)``, and ``0x4e487b71`` for the ``Panic(uint256)`` of Hyperion 0.2.0.
-Likewise the selector of ``Error(string)`` is ``0x2b24bd42``, where earlier
+Likewise the selector of ``Error(string)`` is ``0x5f3515a1``, where earlier
 versions use ``0x08c379a0``.
 ``catch Panic(uint code)`` and ``catch Error(string memory reason)`` recognize the
 new selectors only; errors with an older selector can be handled by a low-level
@@ -805,7 +805,7 @@ In the above example, ``revert("Not enough Quanta provided.");`` returns the fol
 
 .. code::
 
-    0x2b24bd42                                                                                                                         // Function selector for Error(string)
+    0x5f3515a1                                                                                                                         // Function selector for Error(string)
     0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040 // Data offset
     0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001b // String length
     0x4e6f7420656e6f756768205175616e74612070726f76696465642e00000000000000000000000000000000000000000000000000000000000000000000000000 // String data

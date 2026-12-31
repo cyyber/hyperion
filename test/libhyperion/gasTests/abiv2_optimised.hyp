@@ -22,8 +22,8 @@ contract C {
 //   totalCost: 631153
 // external:
 //   a(): 2337
-//   b(uint512): 4653
-//   f1(uint512): 271
+//   b(uint512): 4608
+//   f1(uint512): 294
 //   f2(uint512[],string[],uint16,address): infinite
 //   f3(uint16[],string[],uint16,address): infinite
 //   f4(uint32[],string[12],bytes[2][],address): infinite

@@ -74,7 +74,7 @@ tag_5:
   dup1
   revert
 tag_3:
-  mstore(0x00, shl(0x01e0, 0x137f82bd))
+  mstore(0x00, shl(0x01e2, 0x1e8201db))
   mstore(0x04, 0x41)
   revert(0x00, 0x44)
 stop
@@ -95,17 +95,17 @@ sub_0: assembly {
       shr(0x01e0, calldataload(0x00))
       swap1
       dup2
-      0x4d26ef9b
+      0x2a7670c2
       eq
       tag_4
       jumpi
       pop
       dup1
-      0x683a9e97
+      0x5e808792
       eq
       tag_6
       jumpi
-      0x9d32b229
+      0xaf91757b
       eq
       tag_8
       jumpi
@@ -129,7 +129,7 @@ sub_0: assembly {
       sstore
       dup2
       mload
-      shl(0x01e0, 0x683a9e97)
+      shl(0x01e1, 0x2f4043c9)
         /* \"C\":403:411  this.f() */
       dup2
       mstore
@@ -242,7 +242,7 @@ sub_0: assembly {
       revert
     tag_24:
         /* \"C\":117:119  41 */
-      shl(0x01e0, 0x137f82bd)
+      shl(0x01e2, 0x1e8201db)
         /* \"C\":79:428  contract C... */
       0x00
       mstore
@@ -266,7 +266,7 @@ sub_0: assembly {
       revert
     tag_14:
         /* \"C\":117:119  41 */
-      shl(0x01e0, 0x137f82bd)
+      shl(0x01e2, 0x1e8201db)
         /* \"C\":79:428  contract C... */
       0x00
         /* \"C\":117:119  41 */
@@ -431,7 +431,7 @@ sub_0: assembly {
   assignImmutable(\"0xe4b1702d9298fee62dfeccc57d322a463ad55ca201256d01f62b45b2e1c21c10\")
   return
 tag_7:
-  mstore(0x00, shl(0x01e0, 0x137f82bd))
+  mstore(0x00, shl(0x01e2, 0x1e8201db))
   mstore(0x04, 0x11)
   revert(0x00, 0x44)
 tag_5:
@@ -439,7 +439,7 @@ tag_5:
   dup1
   revert
 tag_3:
-  mstore(0x00, shl(0x01e0, 0x137f82bd))
+  mstore(0x00, shl(0x01e2, 0x1e8201db))
   mstore(0x04, 0x41)
   revert(0x00, 0x44)
 stop
@@ -460,17 +460,17 @@ sub_0: assembly {
       shr(0x01e0, calldataload(0x00))
       swap1
       dup2
-      0x4d26ef9b
+      0x2a7670c2
       eq
       tag_4
       jumpi
       pop
       dup1
-      0x683a9e97
+      0x5e808792
       eq
       tag_6
       jumpi
-      0x9d32b229
+      0xaf91757b
       eq
       tag_8
       jumpi
@@ -494,7 +494,7 @@ sub_0: assembly {
       sstore
       dup2
       mload
-      shl(0x01e0, 0x683a9e97)
+      shl(0x01e1, 0x2f4043c9)
         /* \"C\":403:411  this.f() */
       dup2
       mstore
@@ -607,7 +607,7 @@ sub_0: assembly {
       revert
     tag_24:
         /* \"C\":117:119  41 */
-      shl(0x01e0, 0x137f82bd)
+      shl(0x01e2, 0x1e8201db)
         /* \"D\":91:166  contract D is C(3)... */
       0x00
       mstore
@@ -631,7 +631,7 @@ sub_0: assembly {
       revert
     tag_14:
         /* \"C\":117:119  41 */
-      shl(0x01e0, 0x137f82bd)
+      shl(0x01e2, 0x1e8201db)
         /* \"D\":91:166  contract D is C(3)... */
       0x00
         /* \"C\":117:119  41 */

@@ -426,7 +426,7 @@ struct ReservedErrorSelector: public PostTypeChecker::Checker
 		else
 		{
 			uint32_t selector = util::selectorFromSignatureU32(_error.functionType(true)->externalSignature());
-			if (selector == 0 || ~selector == 0)
+			if (util::isReservedErrorSelector(selector))
 				m_errorReporter.syntaxError(
 					2855_error,
 					_error.location(),

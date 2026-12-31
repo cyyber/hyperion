@@ -236,7 +236,8 @@ void CSECodeGenerator::addDependencies(Id _c)
 		expr.item->instruction() == Instruction::SLOAD ||
 		expr.item->instruction() == Instruction::MLOAD ||
 		expr.item->instruction() == Instruction::KECCAK256 ||
-		expr.item->instruction() == Instruction::KECCAK512
+		expr.item->instruction() == Instruction::KECCAK512 ||
+		expr.item->instruction() == Instruction::SHA3_512
 	))
 	{
 		// this loads an unknown value from storage or memory and thus, in addition to its
@@ -264,6 +265,7 @@ void CSECodeGenerator::addDependencies(Id _c)
 				break;
 			case Instruction::KECCAK256:
 			case Instruction::KECCAK512:
+			case Instruction::SHA3_512:
 			{
 				Id length = expr.arguments.at(1);
 				AssemblyItem offsetInstr(Instruction::SUB, expr.item->location());

@@ -64,6 +64,7 @@ enum class Instruction: uint8_t
 
 	KECCAK256 = 0x20,		///< compute KECCAK-256 hash, which is in the low 256 bits of the result
 	KECCAK512 = 0x21,		///< compute KECCAK-512 hash, which fills the word
+	SHA3_512 = 0x22,		///< compute FIPS 202 SHA3-512 hash, which fills the word
 
 	ADDRESS = 0x30,		///< get address of currently executing account
 	BALANCE,			///< get balance of the given account

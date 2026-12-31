@@ -829,6 +829,8 @@ the ``dup`` and ``swap`` instructions as well as ``jump`` instructions, labels a
 +-------------------------+-----+---+-----------------------------------------------------------------+
 | keccak512(p, n)         |     | F | Keccak-512 hash of mem[p...(p+n))), 64 bytes: the whole word    |
 +-------------------------+-----+---+-----------------------------------------------------------------+
+| sha3_512(p, n)          |     | F | SHA3-512 hash of mem[p...(p+n))), 64 bytes: the whole word      |
++-------------------------+-----+---+-----------------------------------------------------------------+
 | pc()                    |     | F | current position in code                                        |
 +-------------------------+-----+---+-----------------------------------------------------------------+
 | pop(x)                  | `-` | F | discard value x                                                 |
@@ -888,8 +890,8 @@ the ``dup`` and ``swap`` instructions as well as ``jump`` instructions, labels a
 |                         |     |   | and return the new address; returns 0 on error                  |
 +-------------------------+-----+---+-----------------------------------------------------------------+
 | create2(v, p, n, s)     |     | C | create new contract with code mem[p...(p+n)) at address         |
-|                         |     |   | keccak512("QRL-ADDR-v1" . 0xff . this . s . h), where           |
-|                         |     |   | h = keccak512(mem[p...(p+n)))                                   |
+|                         |     |   | sha3_512("QRL-ADDR-v1" . 0xff . this . s . h), where            |
+|                         |     |   | h = sha3_512(mem[p...(p+n)))                                    |
 |                         |     |   | and send v planck and return the new address, where ``0xff`` is |
 |                         |     |   | a 1 byte value, ``this`` is the current contract's address      |
 |                         |     |   | as a 64 byte value and ``s`` is a big-endian 512-bit value;     |
@@ -961,16 +963,16 @@ the ``dup`` and ``swap`` instructions as well as ``jump`` instructions, labels a
 .. _yul-hash-width:
 
 .. note::
-  ``blockhash`` and ``extcodehash`` return a Keccak-512 hash, which is 64 bytes long and fills the
+  ``blockhash`` and ``extcodehash`` return a SHA3-512 hash, which is 64 bytes long and fills the
   512-bit word. That is why ``blockhash`` and ``<address>.codehash`` have the type ``bytes64`` in
-  Hyperion. ``keccak512`` returns such a hash too, of the given range of memory, and its result can
+  Hyperion. ``sha3_512`` returns such a hash too, of the given range of memory, and its result can
   be assigned to a ``bytes64`` variable as it is. It costs 60 gas and 12 gas for each 64-byte word
   hashed, twice what ``keccak256`` costs. The compiler computes the storage slot of a mapping value
-  as ``keccak512`` of the key followed by the 64-byte slot of the mapping, where a key of a value
+  as ``sha3_512`` of the key followed by the 64-byte slot of the mapping, where a key of a value
   type is padded to 64 bytes and a ``string`` or ``bytes`` key is its unpadded data, and the first
-  slot of the data of a dynamic array as ``keccak512`` of the 64-byte slot of the array (see
+  slot of the data of a dynamic array as ``sha3_512`` of the 64-byte slot of the array (see
   :ref:`Mappings and Dynamic Arrays <storage-hashed-encoding>`), so assembly that locates such
-  data has to use ``keccak512`` as well.
+  data has to use ``sha3_512`` as well.
   ``keccak256`` returns a hash of 32 bytes in the low 256 bits of the word, with the high
   256 bits zero. A ``bytes32`` value has its bytes in the high 256 bits instead, so assembly that
   assigns such a hash to a ``bytes32`` variable has to shift it: ``shl(256, keccak256(p, n))``.
@@ -1323,7 +1325,7 @@ Complete SQRCTF1 Example
 
 The example takes the selector from the first four bytes of the call data, which are the top
 four bytes of a 64-byte word, and an address fills such a word. It keeps balances and allowances
-in mappings, and derives the slot of a value as the Hyperion compiler does: the Keccak-512 hash of
+in mappings, and derives the slot of a value as the Hyperion compiler does: the SHA3-512 hash of
 the key followed by the slot of the mapping, both as 64-byte words, where all 64 bytes of the hash
 are the slot.
 
@@ -1345,28 +1347,28 @@ are the slot.
 
                 // Dispatcher
                 switch selector()
-                case 0xc8dde194 /* "balanceOf(address)" */ {
+                case 0xee1bdcc9 /* "balanceOf(address)" */ {
                     returnUint(balanceOf(decodeAsAddress(0)))
                 }
-                case 0xf3215bfd /* "totalSupply()" */ {
+                case 0xdce21e51 /* "totalSupply()" */ {
                     returnUint(totalSupply())
                 }
-                case 0xc230b8c8 /* "transfer(address,uint256)" */ {
+                case 0xe36b20d3 /* "transfer(address,uint256)" */ {
                     transfer(decodeAsAddress(0), decodeAsUint(1))
                     returnTrue()
                 }
-                case 0xf431c5b5 /* "transferFrom(address,address,uint256)" */ {
+                case 0xb0732431 /* "transferFrom(address,address,uint256)" */ {
                     transferFrom(decodeAsAddress(0), decodeAsAddress(1), decodeAsUint(2))
                     returnTrue()
                 }
-                case 0x3828cc37 /* "approve(address,uint256)" */ {
+                case 0xed13337b /* "approve(address,uint256)" */ {
                     approve(decodeAsAddress(0), decodeAsUint(1))
                     returnTrue()
                 }
-                case 0x74a4bd76 /* "allowance(address,address)" */ {
+                case 0x1ada7254 /* "allowance(address,address)" */ {
                     returnUint(allowance(decodeAsAddress(0), decodeAsAddress(1)))
                 }
-                case 0x546835ea /* "mint(address,uint256)" */ {
+                case 0x6d7f5adb /* "mint(address,uint256)" */ {
                     mint(decodeAsAddress(0), decodeAsUint(1))
                     returnTrue()
                 }
@@ -1429,11 +1431,11 @@ are the slot.
 
                 /* -------- events ---------- */
                 function emitTransfer(from, to, amount) {
-                    let signatureHash := 0x766f17d7f3585df8241b0d988a1e5492239287630b228ad28614ce01de12edef63548eb62ed02d641c68a3a9b53298b3c98bd6e8882544d1c8c90f73955e11f3
+                    let signatureHash := 0xb38aeb18a934c90667e68e83858816ff947475ee0980efa6f266ce00cd9abc5ca7d1b8e5d5ff8438f9fd0bfc4b753c46ba67705c697a21ac166b12b8fa888536
                     emitEvent(signatureHash, from, to, amount)
                 }
                 function emitApproval(from, spender, amount) {
-                    let signatureHash := 0xa0ceef1c46d08e5d34bfcac8d96ece6543d15cb4d1d1a30060964bd76e911c16b7470aab91df2b2cdaa76a78f29e8b6e1de645937473516cf633b2be75dbd8fb
+                    let signatureHash := 0x2d30aeb9db2ec4fa6a74743556825df21b3e9d9068378384fcf0aa57a9b35e043133182593309051b792310c0799ed2900ac9884016f17d5f1332e1d8fc463d8
                     emitEvent(signatureHash, from, spender, amount)
                 }
                 function emitEvent(signatureHash, indexed1, indexed2, nonIndexed) {
@@ -1450,7 +1452,7 @@ are the slot.
                 function mappingValuePos(key, pos) -> p {
                     mstore(0, key)
                     mstore(0x40, pos)
-                    p := keccak512(0, 0x80)
+                    p := sha3_512(0, 0x80)
                 }
                 function accountToStorageOffset(account) -> offset {
                     offset := mappingValuePos(account, balancesPos())

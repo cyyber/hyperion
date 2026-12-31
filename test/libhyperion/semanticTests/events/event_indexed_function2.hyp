@@ -12,6 +12,6 @@ contract C {
 // QRVMVersion: >=zond
 // ----
 // f1() ->
-// ~ emit TestA(function): #0x82741ecfc9d3ca17737cb56d86d9200eccbf5b8ce3fa19a41e6f6583624eb66b354b4dc12748ad000b3d9ac6e7aa55c7e5d9f19510771f130d56f13589776f40
+// ~ emit TestA(function): #0xdec8cf39c47139233d86cba3f6049e8a5678f9a4ca7936edf652a1bfe4e42423a29e8e57e730a5c77f9bd14e611743a3c2d07d3b3017366c9a65e3a5976a6d9d
 // f2(uint256): 1 ->
-// ~ emit TestB(function): #0xfd03c7e15b4cff7989f2075e1f36b73ec546873cf889dbb04e5951c49eb8f9038c4d72fe99b6648d86f0849c1a2874d4a1172a6ee2d643bfe6fc837d271790a4
+// ~ emit TestB(function): #0x949fcab5573d4459cd448e9c638ee5cc6ccbf2d3e3c6e27ac78a5d16ca00259a4b011b012163a8dac309f00dc7a071af764063c4f5fbbfeeadeb33ccd8258aa0

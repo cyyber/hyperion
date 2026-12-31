@@ -665,6 +665,7 @@ void SMTEncoder::endVisit(FunctionCall const& _funCall)
 		break;
 	case FunctionType::Kind::KECCAK256:
 	case FunctionType::Kind::KECCAK512:
+	case FunctionType::Kind::SHA3_512:
 	case FunctionType::Kind::DepositRoot:
 	case FunctionType::Kind::SHA256:
 	case FunctionType::Kind::XMSSVerify:
@@ -842,12 +843,14 @@ void SMTEncoder::visitCryptoFunction(FunctionCall const& _funCall)
 		result = smtutil::Expression::select(state().cryptoFunction("keccak256"), arg0);
 	else if (kind == FunctionType::Kind::SHA256)
 		result = smtutil::Expression::select(state().cryptoFunction("sha256"), arg0);
-	else if (kind == FunctionType::Kind::SHAKE256 || kind == FunctionType::Kind::KECCAK512 || kind == FunctionType::Kind::SHA512)
+	else if (kind == FunctionType::Kind::SHAKE256 || kind == FunctionType::Kind::KECCAK512 ||
+		kind == FunctionType::Kind::SHA3_512 || kind == FunctionType::Kind::SHA512)
 	{
 		// Each has a 64-byte result, which the crypto tuple keeps as two halves.
 		std::string const name =
 			kind == FunctionType::Kind::SHAKE256 ? "shake256" :
 			kind == FunctionType::Kind::KECCAK512 ? "keccak512" :
+			kind == FunctionType::Kind::SHA3_512 ? "sha3_512" :
 			"sha512";
 		auto digest = smtutil::Expression::select(state().cryptoFunction(name), arg0);
 		auto high = smtutil::Expression::tuple_get(digest, 0);
@@ -1519,7 +1522,7 @@ bool SMTEncoder::visit(MemberAccess const& _memberAccess)
 		functionType->hasDeclaration()
 	)
 	{
-		// The selector of an event is the whole Keccak-512 hash of its signature (``bytes64``),
+		// The selector of an event is the whole SHA3-512 hash of its signature (``bytes64``),
 		// the selector of a function or an error is the first four bytes of that hash (``bytes4``).
 		if (functionType->kind() == FunctionType::Kind::Event)
 			defineExpr(

@@ -82,6 +82,7 @@ std::vector<SemanticInformation::Operation> SemanticInformation::readWriteOperat
 	case Instruction::RETURN:
 	case Instruction::KECCAK256:
 	case Instruction::KECCAK512:
+	case Instruction::SHA3_512:
 	case Instruction::LOG0:
 	case Instruction::LOG1:
 	case Instruction::LOG2:
@@ -229,7 +230,8 @@ bool SemanticInformation::breaksCSEAnalysisBlock(AssemblyItem const& _item, bool
 		if (!_msizeImportant && (
 			_item.instruction() == Instruction::MLOAD ||
 			_item.instruction() == Instruction::KECCAK256 ||
-			_item.instruction() == Instruction::KECCAK512
+			_item.instruction() == Instruction::KECCAK512 ||
+			_item.instruction() == Instruction::SHA3_512
 		))
 			return false;
 		//@todo: We do not handle the following memory instructions for now:
@@ -366,6 +368,7 @@ bool SemanticInformation::movable(Instruction _instruction)
 	{
 	case Instruction::KECCAK256:
 	case Instruction::KECCAK512:
+	case Instruction::SHA3_512:
 	case Instruction::BALANCE:
 	case Instruction::SELFBALANCE:
 	case Instruction::EXTCODESIZE:
@@ -393,7 +396,7 @@ bool SemanticInformation::canBeRemoved(Instruction _instruction)
 
 bool SemanticInformation::canBeRemovedIfNoMSize(Instruction _instruction)
 {
-	if (_instruction == Instruction::KECCAK256 || _instruction == Instruction::KECCAK512 || _instruction == Instruction::MLOAD)
+	if (_instruction == Instruction::KECCAK256 || _instruction == Instruction::KECCAK512 || _instruction == Instruction::SHA3_512 || _instruction == Instruction::MLOAD)
 		return true;
 	else
 		return canBeRemoved(_instruction);
@@ -419,6 +422,7 @@ SemanticInformation::Effect SemanticInformation::memory(Instruction _instruction
 	case Instruction::CREATE2:
 	case Instruction::KECCAK256:
 	case Instruction::KECCAK512:
+	case Instruction::SHA3_512:
 	case Instruction::MLOAD:
 	case Instruction::MSIZE:
 	case Instruction::RETURN:
@@ -448,6 +452,7 @@ bool SemanticInformation::movableApartFromEffects(Instruction _instruction)
 	case Instruction::TLOAD:
 	case Instruction::KECCAK256:
 	case Instruction::KECCAK512:
+	case Instruction::SHA3_512:
 	case Instruction::MLOAD:
 		return true;
 

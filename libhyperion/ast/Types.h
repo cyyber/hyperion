@@ -1294,6 +1294,7 @@ public:
 		/// (i.e. when accessed directly via the name of the containing contract).
 		/// Cannot be called.
 		Declaration,
+		SHA3_512, ///< FIPS 202 SHA3-512, whose result fills the word
 	};
 	struct Options
 	{
@@ -1492,6 +1493,7 @@ public:
 		{
 		case FunctionType::Kind::KECCAK256:
 		case FunctionType::Kind::KECCAK512:
+		case FunctionType::Kind::SHA3_512:
 		case FunctionType::Kind::SHA256:
 		case FunctionType::Kind::SHAKE256:
 		case FunctionType::Kind::SHA512:

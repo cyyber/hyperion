@@ -22,7 +22,7 @@
 
 #include <libqrvmasm/LinkerObject.h>
 #include <libhyputil/CommonData.h>
-#include <libhyputil/Keccak256.h>
+#include <libhyputil/Keccak512.h>
 #include <libhyputil/VMConstants.h>
 
 using namespace hyperion;
@@ -68,15 +68,9 @@ std::string LinkerObject::toHex() const
 
 std::string LinkerObject::libraryPlaceholder(std::string const& _libraryName)
 {
-	// Need (2 * AddressBytes - 6) hex chars between the two `$` signs so the
-	// whole placeholder spans 2 * AddressBytes hex chars (with surrounding
-	// `__...__`). A single keccak256 yields 64 hex chars; concatenate further
-	// hashes until we have enough material.
+	// Two "__" and two "$" delimiters leave 122 hex characters for a 64-byte address.
 	size_t constexpr hashHexLen = 2 * hyperion::AddressBytes - 6;
-	std::string hash = keccak256(_libraryName).hex();
-	while (hash.size() < hashHexLen)
-		hash += keccak256(hash).hex();
-	return "$" + hash.substr(0, hashHexLen) + "$";
+	return "$" + sha3_512(_libraryName).hex().substr(0, hashHexLen) + "$";
 }
 
 h512 const*

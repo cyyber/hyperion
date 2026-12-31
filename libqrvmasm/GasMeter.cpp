@@ -123,6 +123,7 @@ GasMeter::GasConsumption GasMeter::estimateMax(AssemblyItem const& _item, bool _
 			gas += wordGas(GasCosts::keccak256WordGas, m_state->relativeStackElement(-1));
 			break;
 		case Instruction::KECCAK512:
+		case Instruction::SHA3_512:
 			gas = GasCosts::keccak512Gas;
 			gas += memoryGas(0, -1);
 			gas += wordGas(GasCosts::keccak512WordGas, m_state->relativeStackElement(-1));

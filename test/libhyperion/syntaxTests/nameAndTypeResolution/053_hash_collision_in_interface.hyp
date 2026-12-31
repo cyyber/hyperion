@@ -1,6 +1,7 @@
+// ABI pair from the go-qrl four-byte selector table.
 contract test {
-    function bpes() public { }
-    function dfus() public { }
+    function last_offer_id() public { }
+    function membersNumber() public { }
 }
 // ----
-// TypeError 1860: (0-79): Function signature hash collision for dfus()
+// TypeError 1860: (54-151): Function signature hash collision for membersNumber()

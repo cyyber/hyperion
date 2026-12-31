@@ -2333,7 +2333,7 @@ std::string YulUtilFunctions::arrayDataAreaFunction(ArrayType const& _type)
 					</memory>
 					<?storage>
 						mstore(0, ptr)
-						data := keccak512(0, <wordSizeHex>)
+						data := sha3_512(0, <wordSizeHex>)
 					</storage>
 				</dynamic>
 			}
@@ -2685,7 +2685,7 @@ std::string YulUtilFunctions::mappingIndexAccessFunction(MappingType const& _map
 					let pos := <allocateUnbounded>()
 					let end := <encodeKey>(pos <?+key>,</+key> <key>)
 					mstore(end, slot)
-					dataSlot := keccak512(pos, add(sub(end, pos), <wordSizeHex>))
+					dataSlot := sha3_512(pos, add(sub(end, pos), <wordSizeHex>))
 				}
 			)")
 			("functionName", functionName)
@@ -2706,7 +2706,7 @@ std::string YulUtilFunctions::mappingIndexAccessFunction(MappingType const& _map
 				function <functionName>(slot <key>) -> dataSlot {
 					mstore(0, <convertedKey>)
 					mstore(<wordSizeHex>, slot)
-					dataSlot := keccak512(0, <twoWordsHex>)
+					dataSlot := sha3_512(0, <twoWordsHex>)
 				}
 			)");
 			templ("functionName", functionName);
@@ -4091,7 +4091,7 @@ std::string YulUtilFunctions::packedHashFunction(
 			function <functionName>(<variables>) -> hash {
 				let pos := <allocateUnbounded>()
 				let end := <packedEncode>(pos <comma> <variables>)
-				hash := keccak512(pos, sub(end, pos))
+				hash := sha3_512(pos, sub(end, pos))
 			}
 		)");
 		templ("functionName", functionName);

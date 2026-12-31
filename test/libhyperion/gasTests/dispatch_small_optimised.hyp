@@ -15,5 +15,5 @@ contract Small {
 // external:
 //   fallback: 117
 //   a(): 2303
-//   b(uint512): 4574
-//   f1(uint512): 46752
+//   b(uint512): 4596
+//   f1(uint512): 46730

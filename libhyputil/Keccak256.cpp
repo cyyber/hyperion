@@ -188,6 +188,14 @@ h512 keccak512(bytesConstRef _input)
 	return output;
 }
 
+h512 sha3_512(bytesConstRef _input)
+{
+	h512 output;
+	// FIPS 202, section 6.1. The suffix distinguishes SHA3-512 from legacy Keccak-512.
+	hash(output.data(), output.size, _input.data(), _input.size(), 200 - (512 / 4), 0x06);
+	return output;
+}
+
 bytes shake256(bytesConstRef _input, size_t _outlen)
 {
 	bytes output(_outlen);

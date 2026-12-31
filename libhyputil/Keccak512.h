@@ -23,6 +23,11 @@
 namespace hyperion::util
 {
 
+/// Calculate SHA3-512 (FIPS 202), returning the full 64-byte digest.
+h512 sha3_512(bytesConstRef _input);
+inline h512 sha3_512(bytes const& _input) { return sha3_512(bytesConstRef(&_input)); }
+inline h512 sha3_512(std::string const& _input) { return sha3_512(bytesConstRef(_input)); }
+
 /// Calculate legacy Keccak-512 (not SHA3-512), returning the full 64-byte digest.
 h512 keccak512(bytesConstRef _input);
 

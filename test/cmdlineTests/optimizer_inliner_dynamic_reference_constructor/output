@@ -65,12 +65,12 @@ sub_0: assembly {
       jumpi(tag_2, lt(calldatasize, 0x04))
       shr(0x01e0, calldataload(0x00))
       dup1
-      0x41d9b220
+      0x7b466551
       eq
       tag_3
       jumpi
       dup1
-      0x8d67eb78
+      0xad9ef04e
       eq
       tag_4
       jumpi
@@ -176,9 +176,9 @@ sub_0: assembly {
       tag_26
       jumpi
         /* "#utility.yul":334:344   */
-      0x137f82bd
+      0x1e8201db
         /* "#utility.yul":329:332   */
-      0x01e0
+      0x01e2
         /* "#utility.yul":325:345   */
       shl
         /* "#utility.yul":322:323   */
@@ -208,9 +208,9 @@ sub_0: assembly {
         /* "#utility.yul":423:550   */
     tag_22:
         /* "#utility.yul":484:494   */
-      0x137f82bd
+      0x1e8201db
         /* "#utility.yul":479:482   */
-      0x01e0
+      0x01e2
         /* "#utility.yul":475:495   */
       shl
         /* "#utility.yul":472:473   */

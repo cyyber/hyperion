@@ -46,6 +46,7 @@ using hyperion::util::h512;
 using hyperion::util::h256;
 using hyperion::util::keccak256;
 using hyperion::util::keccak512;
+using hyperion::util::sha3_512;
 
 namespace
 {
@@ -235,13 +236,14 @@ u512 QRVMInstructionInterpreter::eval(
 		return rightAlignedHash(keccak256(m_state.readMemory(offset, size)));
 	}
 	case Instruction::KECCAK512:
+	case Instruction::SHA3_512:
 	{
 		if (!accessMemory(arg[0], arg[1]))
 			return u512("0x1234cafe1234cafe1234cafe") + arg[0];
 		uint64_t offset = uint64_t(arg[0] & uint64_t(-1));
 		uint64_t size = uint64_t(arg[1] & uint64_t(-1));
-		// A Keccak-512 hash fills the word.
-		return h512::Arith(keccak512(m_state.readMemory(offset, size)));
+		auto const data = m_state.readMemory(offset, size);
+		return h512::Arith(_instruction == Instruction::SHA3_512 ? sha3_512(data) : keccak512(data));
 	}
 	case Instruction::ADDRESS:
 		return h512::Arith(m_state.address);
@@ -289,8 +291,8 @@ u512 QRVMInstructionInterpreter::eval(
 	case Instruction::EXTCODESIZE:
 		return u512(h256::Arith(keccak256(h512(arg[0])))) & 0xffffff;
 	case Instruction::EXTCODEHASH:
-		// A code hash is a Keccak-512 hash on the chain and fills the word.
-		return h512::Arith(keccak512(h512(arg[0] + 1).asBytes()));
+		// A code hash is a SHA3-512 hash on the chain and fills the word.
+		return h512::Arith(sha3_512(h512(arg[0] + 1).asBytes()));
 	case Instruction::EXTCODECOPY:
 		if (accessMemory(arg[1], arg[3]))
 			// TODO this way extcodecopy and codecopy do the same thing.

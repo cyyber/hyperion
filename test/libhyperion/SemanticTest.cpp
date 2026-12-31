@@ -227,7 +227,7 @@ std::string SemanticTest::formatEventParameter(
 	if (_indexed && parameterIsAddress)
 		return "Q" + util::toHex(data);
 
-	// Reference types are logged as the Keccak-512 hash of their encoding, which fills the topic. bytesN
+	// Reference types are logged as the SHA3-512 hash of their encoding, which fills the topic. bytesN
 	// values are left-aligned, so the second half of the topic is padding for them, unless the value
 	// itself is wider than 32 bytes (bytes33 ... bytes64).
 	auto const isFixedBytesFittingHalfTopic = [](std::string const& _type) -> bool

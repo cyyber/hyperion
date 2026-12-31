@@ -147,9 +147,9 @@ void QRVMHost::reset()
 		qrvmc::address address{precompiledAddress};
 		// 1planck
 		accounts[address].balance = qrvmc::uint512be{1};
-		// Set according to EIP-1052. The code hash of an account without code is the Keccak-512
+		// Set according to EIP-1052. The code hash of an account without code is the SHA3-512
 		// hash of the empty string, as in go-qrl.
-		accounts[address].codehash = convertUintToQRVMC(h512::Arith(keccak512(bytes{})));
+		accounts[address].codehash = convertUintToQRVMC(h512::Arith(sha3_512(bytes{})));
 	}
 }
 
@@ -235,7 +235,7 @@ qrvmc::Result QRVMHost::call(qrvmc_message const& _message) noexcept
 			encodedNonce = bytes{static_cast<uint8_t>(0x80 + encodedNonce.size())} + encodedNonce;
 
 		// RLP([sender64, nonce]): both the list and the 64-byte sender use long-form lengths.
-		h512 createAddress = keccak512(
+		h512 createAddress = sha3_512(
 			asBytes("QRL-ADDR-v1") +
 			bytes{0xf8, static_cast<uint8_t>(2 + AddressBytes + encodedNonce.size()), 0xb8, AddressBytes} +
 			bytes(begin(message.sender.bytes), end(message.sender.bytes)) +
@@ -246,12 +246,12 @@ qrvmc::Result QRVMHost::call(qrvmc_message const& _message) noexcept
 	}
 	else if (message.kind == QRVMC_CREATE2)
 	{
-		h512 createAddress = keccak512(
+		h512 createAddress = sha3_512(
 			asBytes("QRL-ADDR-v1") +
 			bytes{0xff} +
 			bytes(begin(message.sender.bytes), end(message.sender.bytes)) +
 			bytes(begin(message.create2_salt.bytes), end(message.create2_salt.bytes)) +
-			keccak512(bytes(message.input_data, message.input_data + message.input_size)).asBytes()
+			sha3_512(bytes(message.input_data, message.input_data + message.input_size)).asBytes()
 		);
 
 		message.recipient = convertToQRVMC(createAddress);
@@ -336,9 +336,9 @@ qrvmc::Result QRVMHost::call(qrvmc_message const& _message) noexcept
 		{
 			result.create_address = message.recipient;
 			destination.code = qrvmc::bytes(result.output_data, result.output_data + result.output_size);
-			// The code hash is a Keccak-512 hash, as in go-qrl, and fills the word.
+			// The code hash is a SHA3-512 hash, as in go-qrl, and fills the word.
 			destination.codehash = convertUintToQRVMC(h512::Arith(
-				keccak512(bytesConstRef{result.output_data, result.output_size})
+				sha3_512(bytesConstRef{result.output_data, result.output_size})
 			));
 		}
 	}

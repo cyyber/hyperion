@@ -194,8 +194,8 @@ It is possible to obtain the address of a library by converting
 the library type to the ``address`` type, i.e. using ``address(LibraryName)``.
 
 As the compiler does not know the address where the library will be deployed, the compiled hex code
-will contain placeholders of the form ``__$30bbc0abd4d6364515865950d3e0d10953$__``. The placeholder
-is a 34 character prefix of the hex encoding of the keccak256 hash of the fully qualified library
+will contain placeholders of the form ``__$c7a7383dccf7d7c6b0b334a8b8e9a56e460cbf8fc992c066d2bbd870ec9ab000812ab84f07114fbf0ec94e575f060aca74d9890dbea3026c980c537eb7$__``. The 122 hex digits
+between the dollar signs are the prefix of the SHA3-512 hash of the fully qualified library
 name, which would be for example ``libraries/bigint.hyp:BigInt`` if the library was stored in a file
 called ``bigint.hyp`` in a ``libraries/`` directory. Such bytecode is incomplete and should not be
 deployed. Placeholders need to be replaced with actual addresses. You can do that by either passing
@@ -238,7 +238,7 @@ The following identifiers are used for the types in the signatures:
 The argument encoding is the same as for the regular contract ABI, except for storage pointers, which are encoded as a
 ``uint512`` value referring to the storage slot to which they point.
 
-Similarly to the contract ABI, the selector consists of the first four bytes of the Keccak-512 hash of the signature.
+Similarly to the contract ABI, the selector consists of the first four bytes of the SHA3-512 hash of the signature.
 Its value can be obtained from Hyperion using the ``.selector`` member as follows:
 
 .. code-block:: hyperion

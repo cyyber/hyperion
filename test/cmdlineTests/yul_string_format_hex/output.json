@@ -48,7 +48,7 @@ object \"C_11\" {
                 let selector := shift_right_480_unsigned(calldataload(0))
                 switch selector
 
-                case 0x683a9e97
+                case 0x5e808792
                 {
                     // f()
 

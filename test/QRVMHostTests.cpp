@@ -34,9 +34,7 @@ namespace hyperion::test
 using util::fromHex;
 using util::h512;
 
-// Fixed vectors generated with cyyber/go-qrl crypto.CreateAddress at
-// d4f0d2effde840d4a2c59637d353ef2d72a1b6aa and crypto.CreateAddress2 at
-// 1b8d476b2234dfe11327e2015951b306124245a6, where the hash of the init code is a Keccak-512 hash.
+// SHA3-512 address vectors use the QRL-ADDR-v1 domain.
 // The sender contains bytes 0x01 through 0x40.
 BOOST_FIXTURE_TEST_SUITE(QRVMHostTest, frontend::test::HyperionExecutionFramework)
 
@@ -53,52 +51,52 @@ BOOST_AUTO_TEST_CASE(create_address_vectors)
 	message.input_size = initcode.size();
 	std::vector<std::pair<uint64_t, h512>> const cases{
 		{0ULL, h512(
-			"362736a70b3e3ac6e7310f70e3dabefd37561d7b8f9d8961b6eddf754fb78929"
-			"27300dcd6b16f3c03302732e9e7846576e346c3f182af3bb16a0d44a3e19897e"
+			"40cfc4d0a0929e897ca76fdd9cd9fbcd96fc3835d456b3604bbd55413ddf537f"
+			"9a880892445ad593cbed351a1484fb836129160558a45d2991336081b5c9a2c7"
 		)},
 		{1ULL, h512(
-			"254934f7f4e6a6ef0abf358f03bab03ed070836d3073fa692e06ef76193525bd"
-			"82af11f683a3f2d22564ddc9649fd693d9f59b59cc3c532471633b3cc9e6d146"
+			"c448c7a3f4e84b2a177765006375a29b6f2c95c70420e8aaab90a01fea309507"
+			"1f30151233383c8d614a20d0a2f02276aec9d19c3c048643f289ec435ea711a4"
 		)},
 		{2ULL, h512(
-			"05c9f684435c19f25a9a88ba5e6329873fcac473b34e4459f97fab4df373cf7d"
-			"0a6865bb00696cf44040c08e1c5dc961ee80d01b8a4de30a05ecbf8710420282"
+			"e0bd5721a2648b85197479f758d2a8cbb054290e3a2a8b17f0752d74e8422f14"
+			"3d0352db5ad4de3bfc59441d7472dc606cdedb52c03c125380ccd057728959a1"
 		)},
 		{3ULL, h512(
-			"b6b7eb796a0942f16e4d46ac172ce807874b9d51bb7d0aef5c24bf2a78071d3b"
-			"2fa52ec1279092c903afff832333ea19176cf80bb9db4fc4047217c3b9817ba5"
+			"4f913eedab9188a735a47b2227467c1fa8abaa3dbc3ef7f1241a5909e1b94214"
+			"98a9925419b8cda3283f3c955c3d5bc387e91d9c69a61ec4cf6a41a234e02aad"
 		)},
 		{127ULL, h512(
-			"d9aecabb215bf9b27da32e96f98d81013df68848ece40c2c02665a1dac4bcb39"
-			"dc38dcbf1735984c1f4ef2fdd3199d1958a48f76583cc5aa2b1ae0e0a9d479f4"
+			"fa0118b2d58adc29342bc9827b5106d2908aa190987b38e2f0c04b946c8d48b4"
+			"1d0a67e35523946419e5f140b06ceb7acc274b0c82960cfffede33f65e0cd269"
 		)},
 		{128ULL, h512(
-			"f437aded0f0ed8b7e6b11415666d00b765d32dd0fa3da5c4e4827108915af0f9"
-			"655c01453f2c0fec4c637aafb030d09be5f5bee34b1e18a6408d60e48883b82b"
+			"cabfa68559abca01dd4ecad2f4cb0b0b13d011eae2df1561fb18c265e3dc0d84"
+			"b7c514c5c3b3213cdffdea6bae2f7c0ce673df2e8044a1419ef160abce0e13ef"
 		)},
 		{255ULL, h512(
-			"19cf39fadbd48a5cfdb7b0e65f057f7b55d725bfb397e177ae5670de727335d9"
-			"ad9be2522fef6c69f7501b75016a99fea2c124a2f4976d85f01e607fc1aed20b"
+			"2765ff36ab4ac662adab6e5179e1a5c6d199a737c00a55b80fe09452d0d45804"
+			"2bf15b798206b966ec138ae4d9acca0e6886cca3e87a517fd40df4a038bb5de6"
 		)},
 		{256ULL, h512(
-			"3deca8a0dabc39dc14b8f2c888b4b26432399be5720fce44b3626ebdc8f48f07"
-			"83888b9f1d2925b724b838638c3741f387f3b8d54135af5de6928f2994ed2bbb"
+			"7ef5f9400273aaaa3a5c36ba709a8b2eecca0873b03638e2c22c6e844d7b1959"
+			"d4686eca00871a8c602227eb43350df6c1a9ea0363fd44b2439cfae62f91ec50"
 		)},
 		{65535ULL, h512(
-			"7cd4a479e2e59acd3772370d9ada07a0c0fbba7d6374f38e8dad90202b8ca767"
-			"cf6386a37d8b7b73ea6d88f6036f3882b701a8c9a6749fb6955b02884b96d6de"
+			"57e522b6419751623a4dc4e28f88975c9d1b8e3ac9f7ff9fb1346c56e1741b6d"
+			"54d9160d183de267a13d488f048f6e3cd2039da1ff3fed341eba22dc819b4990"
 		)},
 		{65536ULL, h512(
-			"f23f410432c7979934b4b0268bd401832916194cd1b0ea74c5ab0f93a26194fa"
-			"e0ce655a3949341f832f8e7bd30d8741547b351cee79c1d676039752746c270a"
+			"2543597231d8bc1ac4b5bf5cf9160def4bc6959bc3426239ec3ce82fb7c6d0dc"
+			"93d3f78550a9b9f0e397f9b21f8ebb354e58122aa67af67eeaca01e7988198d6"
 		)},
 		{4294967296ULL, h512(
-			"2a8200aa431c5ae269fb5a4517dce44d8142346a53f4dbb1222f015fa160779a"
-			"a8d599dd5b536f86bf2fea0eda4af1c3d9de5e2ba1ae97292d1600616478153a"
+			"f0c4fdda22f8165a540c758197d4dd65b4b240a88a5c69c828c1566ba6075df4"
+			"327c5bc33027c93f98e6bd2b74f384c69267f28867555f1ed037547d403f06f4"
 		)},
 		{18446744073709551614ULL, h512(
-			"5d659d151a4484129569d25b67502b2b68a6380b70af07d2c9b4c7515ada87cc"
-			"b0d6feedab9dc5b9bb997d4aea52010bf0c41c5c70da86baeb0372695946af43"
+			"f78b6e1a4b1facf3b2b395cdb871c982b1b4b8ccd6d484e09313a86900f97bfb"
+			"e0bf74f122e1e60b0a0e837ca119dfe0125b33288c7a7faa020a32c798b83140"
 		)},
 	};
 	for (auto const& [nonce, expected]: cases)
@@ -127,22 +125,22 @@ BOOST_AUTO_TEST_CASE(create2_address_vectors)
 			"0000000000000000000000000000000000000000000000000000000000000000"
 			"0000000000000000000000000000000000000000000000000000000000000000"
 		), fromHex(""), h512(
-			"eefb6e874c3ce85df7311a828a8c785cbf7062955022ed50d150bf9aadb2798d"
-			"682d54a4856c99148aeaa0dc8d887f899fa01f9ebe253d918fd33b569b2208a2"
+			"8ae036a306fa391f5a4f0f90caf74a2a841039bfb55ff53bf5d49d26b3fc9008"
+			"904c48ffc6f1b606d8f0c2971af4e979ce0daa02dff54ea26339370ccfeffded"
 		)},
 		{fromHex(
 			"8000000000000000000000000000000000000000000000000000000000000012"
 			"34000000000000000000000000000000000000000000000000000000000000ff"
 		), fromHex("60016000f3"), h512(
-			"ae75cd6a2841a898854f40c4c793e256fd8a8a6c44e79d612b1c250a23766507"
-			"138dca8df862d05ae8ffa9495975eca9f9bf206c2d43674121cf1ed082fb1c66"
+			"cf5a2bc537ee0a0855159fa6b20f8a2946fe93c0a12b0fca6b97f89aea24969e"
+			"9f337a07d09d9dc38aa29007df4c99823536be4720d15df21b06086771a2b1bc"
 		)},
 		{fromHex(
 			"0000000000000000000000000000000000000000000000000000000000000012"
 			"34000000000000000000000000000000000000000000000000000000000000ff"
 		), fromHex("60016000f3"), h512(
-			"44a4a4af54b528ee6a28ff65667bd4f2744ffb9a0cbc4fdf5d3285ac6c77fa60"
-			"053d05c6ca8ea56eeaa3497cd9eff9ff1d4cf2b4d591deff8d831f5aec7e8d6b"
+			"9d141a1297db8cb926edb7d40a63632cb84c145596392c0ae0659a03daded76f"
+			"88198539822b109e1c40bfdfd6f921105c578696b7e49438bae0b2129ccb10ea"
 		)},
 	};
 	for (auto const& test: cases)
@@ -197,8 +195,8 @@ BOOST_AUTO_TEST_CASE(creation_nonce_sequence)
 	auto const result = m_qrvmcHost->call(message);
 	BOOST_REQUIRE_EQUAL(result.status_code, QRVMC_SUCCESS);
 	BOOST_CHECK_EQUAL(QRVMHost::convertFromQRVMC(result.create_address), h512(
-		"b6b7eb796a0942f16e4d46ac172ce807874b9d51bb7d0aef5c24bf2a78071d3b"
-		"2fa52ec1279092c903afff832333ea19176cf80bb9db4fc4047217c3b9817ba5"
+		"4f913eedab9188a735a47b2227467c1fa8abaa3dbc3ef7f1241a5909e1b94214"
+		"98a9925419b8cda3283f3c955c3d5bc387e91d9c69a61ec4cf6a41a234e02aad"
 	));
 	BOOST_CHECK_EQUAL(m_qrvmcHost->accounts.at(message.sender).nonce, 4);
 
@@ -498,18 +496,17 @@ BOOST_AUTO_TEST_CASE(modexp_length_limit)
 	}
 }
 
-BOOST_AUTO_TEST_CASE(code_hash_is_keccak512)
+BOOST_AUTO_TEST_CASE(code_hash_is_sha3_512)
 {
-	// go-qrl keeps the Keccak-512 hash of the code of an account, and EXTCODEHASH pushes all of it.
-	// The values are types.EmptyCodeHash and crypto.Keccak512Hash of the code 0x00, which the init
-	// code below deploys, in cyyber/go-qrl at 1b8d476b2234dfe11327e2015951b306124245a6.
+	// go-qrl keeps the SHA3-512 hash of the code of an account, and EXTCODEHASH pushes all of it.
+	// The expected hashes cover empty code and the 0x00 byte deployed below.
 	h512 const emptyCodeHash(
-		"0eab42de4c3ceb9235fc91acffe746b29c29a8c366b7c60e4e67c466f36a4304"
-		"c00fa9caf9d87976ba469bcbe06713b435f091ef2769fb160cdab33d3670680e"
+		"a69f73cca23a9ac5c8b567dc185a756e97c982164fe25859e0d1dcc1475c80a6"
+		"15b2123af1f5f94c11e3e9402c3ac558f500199d95b6d3e301758586281dcd26"
 	);
 	h512 const deployedCodeHash(
-		"40f0a44b4452c44baf401b49411f861caac716ba87be7d6894757f1114fcec44"
-		"a4d4a9f44bcab569fabc676e761fe9d097dd191d5d9c71d66250b3e867071553"
+		"7127aab211f82a18d06cf7578ff49d5089017944139aa60d8bee057811a15fb5"
+		"5a53887600a3eceba004de51105139f32506fe5b53e1913bfa6b32e716fe97da"
 	);
 
 	for (uint64_t precompile = 1; precompile <= 8; ++precompile)
@@ -539,7 +536,7 @@ BOOST_AUTO_TEST_CASE(code_hash_is_keccak512)
 
 BOOST_AUTO_TEST_CASE(block_hash_fills_the_word)
 {
-	// go-qrl hashes a block with Keccak-512, and BLOCKHASH pushes all 64 bytes of the hash.
+	// go-qrl hashes a block with SHA3-512, and BLOCKHASH pushes all 64 bytes of the hash.
 	m_qrvmcHost->tx_context.block_number = 300;
 	for (int64_t number: {44, 299})
 		BOOST_TEST_CONTEXT("block " << number)

@@ -21,7 +21,7 @@ object "Arraysum_34" {
                 let _1 := 4
                 if iszero(lt(calldatasize(), 4))
                 {
-                    if eq(0xed4fa817, shr(480, calldataload(0)))
+                    if eq(0xf022efaf, shr(480, calldataload(0)))
                     {
                         if callvalue() { revert(0, 0) }
                         if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
@@ -44,15 +44,15 @@ object "Arraysum_34" {
                             /// @src 0:80:429  "contract Arraysum {..."
                             if iszero(lt(var_i, _2))
                             {
-                                mstore(0, shl(480, 0x137f82bd))
+                                mstore(0, shl(482, 0x1e8201db))
                                 mstore(_1, 0x32)
                                 revert(0, 0x44)
                             }
                             mstore(0, 0)
-                            let sum := add(var_sum, and(shr(and(shl(8, var_i), 256), sload(add(8818932408269101338438238811137058865483513602500436251773974256759963504634924285537551580394075748930817428066290602745477909631891222297672869146958172, shr(1, var_i)))), _3))
+                            let sum := add(var_sum, and(shr(and(shl(8, var_i), 256), sload(add(1898070237108687808876290059615622125078640962496203318733895591649726798476386129916197177781305227818097811764611043691355104961390229491749081763363880, shr(1, var_i)))), _3))
                             if gt(var_sum, sum)
                             {
-                                mstore(0, shl(480, 0x137f82bd))
+                                mstore(0, shl(482, 0x1e8201db))
                                 mstore(_1, 0x11)
                                 revert(0, 0x44)
                             }

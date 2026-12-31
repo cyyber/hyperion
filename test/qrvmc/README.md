@@ -19,7 +19,7 @@ builtin execute it, and they fail on an engine without it, to which `0x1e` is an
 
 It follows go-qrl's 512-bit state format too, which changes no type in the imported files, only comments of `qrvmc.h`:
 a storage key is the whole 64-byte value, and `get_code_hash` and `get_block_hash` return 64-byte Keccak-512 hashes.
-The commit also adds the `KECCAK512` instruction (`0x21`). The compiler generates `KECCAK512` for the slot of every
+The commit also adds the `KECCAK512` instruction (`0x21`). This compiler requires `SHA3_512` (`0x22`) and SHA3-512 code and block hashes. It generates `SHA3_512` for the slot of every
 mapping value and of the data of every dynamic array, and addresses storage by all 512 bits of a slot, so a QRVM test
 engine has to have the instruction and must not cut a storage key to its low 256 bits: on one that does not, every
 semantic test of a contract with a mapping or a dynamic storage array fails.

@@ -1,9 +1,12 @@
 ### Unreleased
 
 Breaking Changes:
+ * Derive ABI selectors, event topics and library placeholders with FIPS 202 SHA3-512. Regenerate bindings and relink libraries for the new identifiers.
+ * Use the QRVM `SHA3_512` opcode (`0x22`) for mapping slots and dynamic storage data. Recompile contracts for the new storage layout.
  * Type System: `depositroot` returns `bytes64` instead of `bytes32`. go-qrl's `depositroot` precompile returns the 64-byte hash tree root the beacon chain computes now, with SHA-512 over 64-byte chunks. The generated code reads 64 bytes and reverts when the precompile returns data of another size, so a contract compiled by an earlier version reverts on every call to `depositroot` on such a chain. Code that keeps the root in a `bytes32` no longer compiles.
 
 Language Features:
+ * Add `sha3_512(bytes memory) returns (bytes64)` and reserve `sha3_512` as a builtin in inline assembly and Yul. Explicit `keccak256` and `keccak512` calls keep their existing behavior.
  * General: Add the global function `sha512(bytes memory) returns (bytes64)` for the SHA-512 hash of its argument, the hash the beacon chain uses for its hash tree roots. It calls go-qrl's `sha512` precompile at address `8` in both code generators, which read 64 bytes and revert when the precompile returns data of another size. A declaration named `sha512` shadows it, with the warning every shadowed builtin gets.
 
 Compiler Features:

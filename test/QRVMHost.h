@@ -67,7 +67,7 @@ public:
 	qrvmc::Result call(qrvmc_message const& _message) noexcept override;
 	qrvmc::bytes64 get_block_hash(int64_t number) const noexcept final;
 	/// @returns the hash that get_block_hash() reports for one of the 256 most recent blocks. A
-	/// block hash is a Keccak-512 hash, as in go-qrl, so it fills the word: every byte is non-zero
+	/// block hash is a SHA3-512 hash, as in go-qrl, so it fills the word: every byte is non-zero
 	/// here, and a test notices code that keeps only half of the hash.
 	static util::h512 blockHash(int64_t _number);
 

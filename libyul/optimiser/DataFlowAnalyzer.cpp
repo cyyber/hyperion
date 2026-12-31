@@ -451,7 +451,11 @@ std::optional<YulString> DataFlowAnalyzer::isSimpleLoad(
 
 bool DataFlowAnalyzer::isHashFunction(YulString _name) const
 {
-	return !_name.empty() && (_name == m_dialect.hashFunction({}) || _name == m_dialect.wordHashFunction({}));
+	return !_name.empty() && (
+		_name == m_dialect.hashFunction({}) ||
+		_name == m_dialect.wordHashFunction({}) ||
+		(_name == "sha3_512"_yulstring && m_dialect.builtin(_name))
+	);
 }
 
 std::optional<std::tuple<YulString, YulString, YulString>> DataFlowAnalyzer::isKeccak(Expression const& _expression) const

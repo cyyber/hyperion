@@ -60,7 +60,7 @@
                                                                             "nodeType": "YulLiteral",
                                                                             "src": "70:3:1",
                                                                             "type": "",
-                                                                            "value": "480"
+                                                                            "value": "482"
                                                                         },
                                                                         {
                                                                             "kind": "number",
@@ -68,7 +68,7 @@
                                                                             "nodeType": "YulLiteral",
                                                                             "src": "75:10:1",
                                                                             "type": "",
-                                                                            "value": "0x137f82bd"
+                                                                            "value": "0x1e8201db"
                                                                         }
                                                                     ],
                                                                     "functionName":
@@ -1757,7 +1757,7 @@
     { }
     function panic_error_0x41()
     {
-        mstore(0, shl(480, 0x137f82bd))
+        mstore(0, shl(482, 0x1e8201db))
         mstore(4, 0x41)
         revert(0, 0x44)
     }

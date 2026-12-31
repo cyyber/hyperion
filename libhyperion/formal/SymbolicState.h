@@ -162,7 +162,7 @@ public:
 	smtutil::Expression cryptoFunction(std::string const& _member) const { hypAssert(m_crypto, ""); return m_crypto->member(_member); }
 	/// Builds one crypto tuple for all sources before either engine starts encoding.
 	/// Keeps keccak256, sha256, depositroot, xmssverify and mldsa87verify, and adds
-	/// shake256, keccak512 and sha512 only for calls to their magic declarations, including
+	/// shake256, keccak512, sha3_512 and sha512 only for calls to their magic declarations, including
 	/// parenthesized callees.
 	void prepareCryptoFunctions(std::vector<std::shared_ptr<SourceUnit>> const& _sources);
 	//@}

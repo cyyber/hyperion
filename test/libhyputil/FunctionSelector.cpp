@@ -33,36 +33,44 @@ BOOST_AUTO_TEST_SUITE(FunctionSelectorTest)
 
 BOOST_AUTO_TEST_CASE(conversions)
 {
-	// The selector is the first four bytes of the Keccak-512 hash of the signature.
+	// The selector is the first four bytes of the SHA3-512 hash of the signature.
 	BOOST_CHECK_EQUAL(
 		util::selectorFromSignatureH32("test()"),
-		util::FixedHash<4>(0x8f76dc2f)
+		util::FixedHash<4>(0xa1434898)
 	);
 	BOOST_CHECK_EQUAL(
 		util::selectorFromSignatureU32("test()"),
-		0x8f76dc2f
+		0xa1434898
 	);
 	BOOST_CHECK_EQUAL(
 		util::selectorFromSignatureU256("test()"),
-		u256("0x8f76dc2f00000000000000000000000000000000000000000000000000000000")
+		u256("0xa143489800000000000000000000000000000000000000000000000000000000")
 	);
 }
 
 BOOST_AUTO_TEST_CASE(event_selector)
 {
-	// The event selector is the whole Keccak-512 hash of the signature, and the function selector
+	// The event selector is the whole SHA3-512 hash of the signature, and the function selector
 	// of the same signature is its first four bytes.
 	BOOST_CHECK_EQUAL(
 		util::eventSelectorFromSignature("test()"),
 		util::h512(
-			"0x8f76dc2fa56d24c9b7048265576769647185fd5e2a3b3d369c582b77b909e2ac"
-			"e07a56715679e92ddefc8ae3bcf21f7bc2c0f17a1d9c78a79e50b1e84e2c8b03"
+			"0xa14348981835e4cdfa777e41eaf6ed976ed73c7cf790852131ae989448a285cd"
+			"a38e8a6113b152ef7b9c6004087fcd1c3a497f958011c0705d5e39c2fbd9d7ab"
 		)
 	);
 	BOOST_CHECK_EQUAL(
 		util::FixedHash<4>(util::eventSelectorFromSignature("test()"), util::FixedHash<4>::AlignLeft),
 		util::selectorFromSignatureH32("test()")
 	);
+}
+
+BOOST_AUTO_TEST_CASE(reserved_error_selectors)
+{
+	BOOST_CHECK(util::isReservedErrorSelector(0));
+	BOOST_CHECK(util::isReservedErrorSelector(0xffffffffu));
+	BOOST_CHECK(!util::isReservedErrorSelector(1));
+	BOOST_CHECK(!util::isReservedErrorSelector(0xfffffffeu));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

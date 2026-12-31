@@ -7,12 +7,12 @@ contract D {
 
 contract C {
     function createDSalted(bytes64 salt, uint arg) public {
-        address predictedAddress = address(keccak512(abi.encodePacked(
+        address predictedAddress = address(sha3_512(abi.encodePacked(
             "QRL-ADDR-v1",
             bytes1(0xff),
             address(this),
             salt,
-            keccak512(abi.encodePacked(
+            sha3_512(abi.encodePacked(
                 type(D).creationCode,
                 abi.encode(arg)
             ))

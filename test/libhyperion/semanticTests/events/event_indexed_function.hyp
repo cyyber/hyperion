@@ -8,4 +8,4 @@ contract C {
 // QRVMVersion: >=zond
 // ----
 // f() ->
-// ~ emit Test(function): #0x6de32ef96f27337cbee8b45feb94af36552dce61f791873ec2b5184b6e72e92a28c9ebbb668fd65855f0d31703a1989d2f6faea3255e39a2a52303a03a6a3f62
+// ~ emit Test(function): #0x47660708a8b26adfeecdbd2ab9a1400c073c19f628a379572a3f653e80e06d3c5149afa487572b431f04b433980b99ba284e4ab57ef9626de8c9883fe2ef213b

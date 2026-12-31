@@ -4,14 +4,14 @@ contract C
 		assert(msg.data.length > 0);
 		// Fails since calldata size should be 4
 		assert(msg.data.length > 4);
-		// f's sig is 0x683a9e97
+		// f's sig is 0x5e808792
 		assert(msg.data[0] == 0x68);
 		assert(msg.data[1] == 0x3a);
 		assert(msg.data[2] == 0x9e);
 		assert(msg.data[3] == 0x97);
 	}
 	function g() public payable {
-		// g's sig is 0x906fee7c
+		// g's sig is 0x274f549d
 		assert(msg.data[0] == 0x90);
 		assert(msg.data[1] == 0x6f);
 		assert(msg.data[2] == 0xee);

@@ -9,5 +9,5 @@ contract C {
 // ====
 // QRVMVersion: >=zond
 // ----
-// f() -> left(0x683a9e97)
+// f() -> left(0x5e808792)
 // h(function): 0x1122334400112233445566778899aabbccddeeff, 0x42424242 -> left(0x42424242)
