@@ -1,5 +1,5 @@
 contract C {
-	uint x;
+	uint x = 0;
 
 	function f() public {
 		if (x == 0)

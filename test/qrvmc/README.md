@@ -1,7 +1,7 @@
 # QRVMC
 
-This is an import of [QRVMC](https://github.com/theQRL/qrvmc) (`include/qrvmc/` and `lib/loader/loader.c`) at commit
-`3d8d2d3f0055a45e4ba540565ade4edc0d924946`: version [3.0.0](https://github.com/theQRL/qrvmc/releases/tag/v3.0.0) with the
+This is an import of [QRVMC](https://github.com/cyyber/qrvmc) (`include/qrvmc/` and `lib/loader/loader.c`) at commit
+`5bd307f94b394b79b45f8d53246e8f640f0906e1`: version [3.0.0](https://github.com/theQRL/qrvmc/releases/tag/v3.0.0) with the
 Host methods of the transient storage ([EIP-1153](https://eips.ethereum.org/EIPS/eip-1153)), `get_transient_storage` and
 `set_transient_storage`, which a QRVM test engine with `TLOAD` and `TSTORE` calls. Update this import and the qrvmone pin
 in `.github/workflows/ci.yml` and `.github/workflows/linux.yml` together. The loader rejects a test engine built against
@@ -17,12 +17,11 @@ It has the `CLZ` instruction ([EIP-7939](https://eips.ethereum.org/EIPS/eip-7939
 nothing in the imported files but that comment. The compiler does not generate `CLZ`: only the tests of the `clz`
 builtin execute it, and they fail on an engine without it, to which `0x1e` is an undefined instruction.
 
-It follows go-qrl's 512-bit state format too, which changes no type in the imported files, only comments of `qrvmc.h`:
-a storage key is the whole 64-byte value, and `get_code_hash` and `get_block_hash` return 64-byte Keccak-512 hashes.
-The commit also adds the `KECCAK512` instruction (`0x21`). This compiler requires `SHA3_512` (`0x22`) and SHA3-512 code and block hashes. It generates `SHA3_512` for the slot of every
-mapping value and of the data of every dynamic array, and addresses storage by all 512 bits of a slot, so a QRVM test
-engine has to have the instruction and must not cut a storage key to its low 256 bits: on one that does not, every
-semantic test of a contract with a mapping or a dynamic storage array fails.
+The host uses all 512 bits of a storage key and returns SHA3-512 block and code hashes.
+The pinned [qrvmone engine](https://github.com/cyyber/qrvmone/commit/0098a0b5a495af3a8635d893f874b17a42384c31)
+supports both `KECCAK512` (`0x21`) and `SHA3_512` (`0x22`). The compiler emits `SHA3_512`
+to locate mapping entries and dynamic array data. An engine without this instruction
+can evaluate a constant hash folded by the compiler but fails on runtime input.
 
 Local changes:
 

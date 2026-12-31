@@ -26,7 +26,9 @@
 #include <test/Common.h>
 
 #include <libhyperion/analysis/GlobalContext.h>
+#include <libhyperion/analysis/PostTypeChecker.h>
 #include <libhyperion/ast/AST.h>
+#include <liblangutil/ErrorReporter.h>
 
 #include <libhyputil/Keccak256.h>
 
@@ -59,6 +61,25 @@ BOOST_AUTO_TEST_CASE(builtin_declaration_ids_distinguish_names)
 			" share ID " << declaration->id()
 		);
 	}
+}
+
+BOOST_AUTO_TEST_CASE(reserved_error_selector_diagnostics)
+{
+	for (uint32_t selector: {0u, 0xffffffffu})
+	{
+		ErrorList errors;
+		langutil::ErrorReporter reporter(errors);
+		PostTypeChecker::checkErrorSelector(selector, {}, reporter);
+		BOOST_REQUIRE_EQUAL(errors.size(), 1);
+		BOOST_CHECK(errors.front()->type() == Error::Type::SyntaxError);
+		BOOST_CHECK(errors.front()->errorId() == 2855_error);
+	}
+
+	ErrorList errors;
+	langutil::ErrorReporter reporter(errors);
+	PostTypeChecker::checkErrorSelector(1, {}, reporter);
+	PostTypeChecker::checkErrorSelector(0xfffffffeu, {}, reporter);
+	BOOST_CHECK(errors.empty());
 }
 
 BOOST_AUTO_TEST_CASE(function_no_implementation)

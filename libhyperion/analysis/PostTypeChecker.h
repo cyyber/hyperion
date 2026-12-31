@@ -67,6 +67,9 @@ public:
 
 	bool check(ASTNode const& _astRoot);
 
+	/// Reports a syntax error for a reserved error selector.
+	static void checkErrorSelector(uint32_t _selector, langutil::SourceLocation const& _location, langutil::ErrorReporter& _errorReporter);
+
 	/// Called after all source units have been visited.
 	bool finalize();
 

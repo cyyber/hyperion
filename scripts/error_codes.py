@@ -189,6 +189,11 @@ def examine_id_coverage(top_dir, source_id_to_file_names, new_ids_only=False):
     # Warning (3420): Source file does not specify required compiler version!
     test_ids |= find_ids_in_cmdline_test_err(path.join(top_dir, "test", "cmdlineTests", "error_codes", "err"))
 
+    # Reserved error selectors are supplied directly to the checker in C++.
+    test_ids.update(find_ids_in_source_files([
+        path.join(top_dir, "test", "libhyperion", "HyperionNameAndTypeResolution.cpp")
+    ]))
+
     # white list of ids which are not covered by tests
     white_ids = {
         "9804", # Tested in test/libyul/ObjectParser.cpp.

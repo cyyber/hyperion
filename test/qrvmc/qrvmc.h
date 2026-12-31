@@ -226,7 +226,7 @@ typedef struct qrvmc_tx_context (*qrvmc_get_tx_context_fn)(struct qrvmc_host_con
  * If the information about the requested block is not available, then this is signalled by
  * returning null bytes.
  *
- * A block hash is the Keccak-512 hash of the block header and fills the 64 bytes
+ * A block hash is the SHA3-512 hash of the block header and fills the 64 bytes
  * of the returned value.
  *
  * @param context  The pointer to the Host execution context.
@@ -700,9 +700,9 @@ typedef size_t (*qrvmc_get_code_size_fn)(struct qrvmc_host_context* context,
 /**
  * Get code hash callback function.
  *
- * This callback function is used by a VM to get the Keccak-512 hash of the code stored
+ * This callback function is used by a VM to get the SHA3-512 hash of the code stored
  * in the account at the given address. For existing accounts not having a code, this
- * function returns the Keccak-512 hash of empty data.
+ * function returns the SHA3-512 hash of empty data.
  *
  * The hash fills the 64 bytes of the returned value.
  *
@@ -927,8 +927,9 @@ enum qrvmc_revision
      * which counts the leading zero bits of the 512-bit word.
      *
      * Its state is in the 512-bit format of go-qrl: a storage key is a whole
-     * 64-byte word, block and code hashes are Keccak-512 hashes, and the
-     * KECCAK512 instruction pushes the Keccak-512 hash of a memory range.
+     * 64-byte word. Block and code hashes use FIPS 202 SHA3-512.
+     * SHA3_512 (0x22) hashes a memory range with SHA3-512. KECCAK512 (0x21)
+     * continues to compute the legacy Keccak-512 digest.
      */
     QRVMC_ZOND = 0,
 

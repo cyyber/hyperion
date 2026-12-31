@@ -43,39 +43,39 @@
                 },
                 "external_fun_f":
                 {
-                    "entryPoint": 134,
+                    "entryPoint": 187,
                     "parameterSlots": 0,
                     "returnSlots": 0
                 },
                 "external_fun_g":
                 {
-                    "entryPoint": 187,
+                    "entryPoint": 134,
                     "parameterSlots": 0,
                     "returnSlots": 0
                 },
                 "fun_f":
                 {
-                    "entryPoint": 444,
+                    "entryPoint": 566,
                     "id": 25,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
                 "fun_f_inner":
                 {
-                    "entryPoint": 432,
+                    "entryPoint": 554,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "fun_g":
                 {
-                    "entryPoint": 566,
+                    "entryPoint": 444,
                     "id": 36,
                     "parameterSlots": 0,
                     "returnSlots": 1
                 },
                 "fun_g_inner":
                 {
-                    "entryPoint": 554,
+                    "entryPoint": 432,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
@@ -87,28 +87,28 @@
                 },
                 "modifier_m":
                 {
-                    "entryPoint": 511,
+                    "entryPoint": 389,
                     "id": 14,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "modifier_m_17":
                 {
-                    "entryPoint": 346,
+                    "entryPoint": 468,
                     "id": 14,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "modifier_m_19":
                 {
-                    "entryPoint": 389,
+                    "entryPoint": 511,
                     "id": 14,
                     "parameterSlots": 1,
                     "returnSlots": 1
                 },
                 "modifier_m_28":
                 {
-                    "entryPoint": 468,
+                    "entryPoint": 346,
                     "id": 14,
                     "parameterSlots": 1,
                     "returnSlots": 1

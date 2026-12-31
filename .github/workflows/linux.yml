@@ -89,8 +89,8 @@ jobs:
       - name: Check out QRVM test engine
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: theQRL/qrvmone
-          ref: 67c85ea1ccf048c9a36a614c0832c67710ac91f7 # main after v0.13.0: TLOAD and TSTORE (EIP-1153), MCOPY (EIP-5656), CLZ (EIP-7939), KECCAK512, 512-bit storage keys and QRVMC with the SHA-512 precompile address
+          repository: cyyber/qrvmone
+          ref: 0098a0b5a495af3a8635d893f874b17a42384c31 # SHA3_512 (0x22), QRVMC 5bd307f
           path: deps/qrvmone
           submodules: recursive
           persist-credentials: false

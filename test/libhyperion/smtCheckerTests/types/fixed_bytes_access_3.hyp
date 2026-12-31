@@ -7,14 +7,14 @@ contract C {
 		a.push();
 		a.push();
 		a.push();
-		a[2].push();
-		a[2].push();
-		a[2].push();
-		a[3].push();
-		a[3].push();
-		a[3].push();
-		a[3].push();
-		a[3].push();
+		a[2].push(bytes16(0));
+		a[2].push(bytes16(0));
+		a[2].push(bytes16(0));
+		a[3].push(bytes16(0));
+		a[3].push(bytes16(0));
+		a[3].push(bytes16(0));
+		a[3].push(bytes16(0));
+		a[3].push(bytes16(0));
 	}
 	function g() internal view returns (bytes16[] storage) {
 		return a[2];
@@ -32,5 +32,5 @@ contract C {
 // SMTEngine: all
 // SMTIgnoreOS: macos
 // ----
-// Warning 6368: (456-462): CHC: Out of bounds access happens here.
+// Warning 6368: (536-542): CHC: Out of bounds access happens here.
 // Info 1391: CHC: 13 verification condition(s) proved safe! Enable the model checker option "show proved safe" to see all of them.

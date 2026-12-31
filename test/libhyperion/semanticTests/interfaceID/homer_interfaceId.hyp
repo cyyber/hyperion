@@ -31,5 +31,5 @@ contract Homer is ERC165, Simpson {
 // ----
 // supportsInterface(bytes4): left(0x423fc3b0) -> false
 // supportsInterface(bytes4): left(0xe9991935) -> true
-// supportsInterface(bytes4): left(0x17b6c01d) -> true
+// supportsInterface(bytes4): left(0x18268bf2) -> true
 // supportsInterface(bytes4): left(0x10b6c01d) -> false

@@ -41,6 +41,16 @@ bool PostTypeChecker::check(ASTNode const& _astRoot)
 	return !Error::containsErrors(m_errorReporter.errors());
 }
 
+void PostTypeChecker::checkErrorSelector(uint32_t _selector, SourceLocation const& _location, ErrorReporter& _errorReporter)
+{
+	if (util::isReservedErrorSelector(_selector))
+		_errorReporter.syntaxError(
+			2855_error,
+			_location,
+			"The selector 0x" + util::toHex(toCompactBigEndian(_selector, 4)) + " is reserved. Please rename the error to avoid the collision."
+		);
+}
+
 bool PostTypeChecker::finalize()
 {
 	for (auto& checker: m_checkers)
@@ -424,15 +434,11 @@ struct ReservedErrorSelector: public PostTypeChecker::Checker
 				"The built-in errors \"Error\" and \"Panic\" cannot be re-defined."
 			);
 		else
-		{
-			uint32_t selector = util::selectorFromSignatureU32(_error.functionType(true)->externalSignature());
-			if (util::isReservedErrorSelector(selector))
-				m_errorReporter.syntaxError(
-					2855_error,
-					_error.location(),
-					"The selector 0x" + util::toHex(toCompactBigEndian(selector, 4)) + " is reserved. Please rename the error to avoid the collision."
-				);
-		}
+			PostTypeChecker::checkErrorSelector(
+				util::selectorFromSignatureU32(_error.functionType(true)->externalSignature()),
+				_error.location(),
+				m_errorReporter
+			);
 	}
 };
 
